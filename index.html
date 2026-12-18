@@ -523,7 +523,7 @@ const RELICS={
  shell:{n:"荊棘貝殼",ic:"",d:"每場戰鬥荊棘 +2。"},
  lens:{n:"星象透鏡",ic:"",d:"卡牌獎勵更容易出現高稀有度。"},
  anchor:{n:"不沉之錨",ic:"",d:"每回合結束保留格擋的一半。"},
- gem:{n:"寶石礦鎬",ic:"",d:"戰鬥勝利額外獲得 4 顆寶石。"},
+ gem:{n:"金礦鎬",ic:"",d:"戰鬥勝利額外獲得 12 金幣。"},
  swordscabbard:{n:"星輝劍鞘",cls:"swordsman",artImg:"relic_blade",d:"職業遺物：每場戰鬥開始獲得 5 點格擋。"},
 rangerquiver:{n:"森潮箭袋",cls:"ranger",artImg:"card_twinshot",d:"職業遺物：每場戰鬥第一回合多抽 1 張牌。"},
 mageorb:{n:"星象法球",cls:"mage",artImg:"relic_core",d:"職業遺物：每場戰鬥第一回合能量 +1。"},
@@ -568,9 +568,9 @@ const DAILY_MODS=[
  {id:"glass",n:"玻璃大砲",d:"生命上限 55，但每場戰鬥力量 +1。"},
  {id:"merchant",n:"富商之路",d:"開局金幣 250。"},
  {id:"slim",n:"精簡牌組",d:"起始牌組更精簡，並加入【疾風連刺】。"},
- {id:"thorn",n:"荊棘之塔",d:"敵人生命 +20%，戰鬥寶石獎勵 +50%。"},
+ {id:"thorn",n:"荊棘之塔",d:"敵人生命 +20%，戰鬥金幣獎勵 +50%。"},
  {id:"alchemist",n:"藥劑師",d:"開局藥水 3 瓶，並隨機獲得一張稀有卡。"}];
-const ASC_EFFECTS=["標準難度","敵人生命 +10%","敵人攻擊 +1","起始生命上限 65，營火／進層回復降為 25%","精英與頭目生命再 +15%、攻擊再 +1","商店價格 +20%，戰鬥金幣 -20%（寶石／金幣仍有進階加成）"];
+const ASC_EFFECTS=["標準難度","敵人生命 +10%","敵人攻擊 +1","起始生命上限 65，營火／進層回復降為 25%","精英與頭目生命再 +15%、攻擊再 +1","商店價格 +20%，戰鬥金幣 -20%（仍有進階加成）"];
 function todayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function hashSeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function withSeed(seed,fn){let a=seed>>>0;const orig=Math.random;Math.random=function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{return fn()}finally{Math.random=orig}}
@@ -582,7 +582,12 @@ function curSkin(){return skinOf(curCls())}
 function skinList(cid){const init=CLASSES[cid].skin;return SKINS.map((sk,i)=>i).filter(i=>SKINS[i].cls===cid).sort((a,b)=>(a===init?-1:b===init?1:a-b))} /* 初始外觀固定排第一格(左上角) */
 function equipSkin(i){if(!SKINS[i]||!meta.skins.includes(i))return;const cid=SKINS[i].cls;if(cid!==curCls()){toast("【"+SKINS[i].n+"】是"+CLASSES[cid].n+"限定外觀，目前職業不能穿");return}meta.skinByClass[cid]=i;meta.skin=i;save();showWardrobe();render()}
 function ensureMeta(){
- meta={gems:60,tickets:0,skins:[0],skin:0,wins:0,runs:0,...meta};
+ meta={tickets:0,skins:[0],skin:0,wins:0,runs:0,bonusGold:0,...meta};
+meta.bonusGold=Math.max(0,Math.floor(meta.bonusGold||0));
+/* 寶石系統移除遷移：舊存檔寶石 1 顆換 3 金幣；進行中加進本局，否則存為下一局開局金幣(bonusGold)，只轉一次。 */
+if(meta.gems!==undefined){const oldGems=Math.max(0,Math.floor(meta.gems||0));delete meta.gems;
+if(oldGems>0){const converted=oldGems*3;if(run&&typeof run.gold==="number")run.gold+=converted;else meta.bonusGold+=converted;
+setTimeout(()=>toast(`寶石系統已移除：舊寶石 ${oldGems} 顆換成 ${converted} 金幣${run?"，已加入本局":"，下一局開局領取"}`),600)}}
  if(!Array.isArray(meta.skins)||!meta.skins.length)meta.skins=[0];
  meta.skins=[...new Set(meta.skins.filter(i=>SKINS[i]))];if(!meta.skins.includes(0))meta.skins.unshift(0);
  if(!SKINS[meta.skin]||!meta.skins.includes(meta.skin))meta.skin=meta.skins[0];
@@ -611,6 +616,7 @@ run.deck=(run.deck||[]).filter(c=>CARDS[c.id]||c.fuse);run.deck.forEach(c=>{if(c
   meta.stats.maxDeck=Math.max(meta.stats.maxDeck,(run.deck||[]).length);
   meta.stats.maxRelics=Math.max(meta.stats.maxRelics,(run.relics||[]).length)}
 }
+function grantGold(n){n=Math.max(0,Math.round(n));if(run&&typeof run.gold==="number")run.gold+=n;else meta.bonusGold=(meta.bonusGold||0)+n;return n}
 const ACH=[
  {id:"battle1",n:"初登星塔",d:"贏得第一場戰鬥。",reward:10,prog:()=>[meta.stats.battles,1]},
  {id:"battle10",n:"身經百戰",d:"累計贏得 10 場戰鬥。",reward:15,prog:()=>[meta.stats.battles,10]},
@@ -633,20 +639,20 @@ const ACH=[
  {id:"codexRelics",n:"遺物鑑定師",d:"圖鑑收錄 8 件遺物。",reward:25,prog:()=>[meta.codex.relics.length,8]},
  {id:"skins6",n:"衣櫃初成",d:"收集 6 套外觀。",reward:25,prog:()=>[meta.skins.length,6]},
  {id:"skins12",n:"時裝全收集",d:"收集全部 20 套外觀。",reward:50,prog:()=>[meta.skins.length,20]},
- {id:"packs5",n:"開包達人",d:"累計開啟 5 包寶石卡包。",reward:15,prog:()=>[meta.stats.packs,5]},
+ {id:"packs5",n:"開包達人",d:"累計開啟 5 包金幣卡包。",reward:15,prog:()=>[meta.stats.packs,5]},
  {id:"deck20",n:"厚重牌組",d:"牌組達到 20 張。",reward:15,prog:()=>[meta.stats.maxDeck,20]},
  {id:"relics5",n:"滿身神器",d:"單局同時擁有 5 件遺物。",reward:20,prog:()=>[meta.stats.maxRelics,5]},
 {id:"fuse1",n:"融合初試",d:"在營火融合一次卡牌。",reward:15,prog:()=>[meta.stats.fusions||0,1]},
  {id:"event10",n:"事件旅人",d:"累計經歷 10 次事件。",reward:20,prog:()=>[meta.stats.events||0,10]},
 {id:"ench1",n:"附魔初試",d:"擊敗頭目後為一張卡附魔。",reward:15,prog:()=>[meta.stats.enchants||0,1]}];
 function checkAch(){ensureMeta();const newly=[];
- for(const a of ACH){const [cur,target]=a.prog();if(!meta.ach[a.id]&&cur>=target){meta.ach[a.id]=Date.now();meta.gems+=a.reward;newly.push(a)}}
- if(newly.length){save();const total=newly.reduce((x,a)=>x+a.reward,0);
-  toast(`成就解鎖【${newly[0].n}】${newly.length>1?"等 "+newly.length+" 項":""}，寶石 +${total}`)}
+ for(const a of ACH){const [cur,target]=a.prog();if(!meta.ach[a.id]&&cur>=target){meta.ach[a.id]=Date.now();grantGold(a.reward*3);newly.push(a)}}
+ if(newly.length){save();const total=newly.reduce((x,a)=>x+a.reward*3,0);
+  toast(`成就解鎖【${newly[0].n}】${newly.length>1?"等 "+newly.length+" 項":""}，金幣 +${total}${run?"":"（下一局開局領取）"}`)}
  return newly}
 function setAsc(i){ensureMeta();if(i>meta.ascUnlocked)return;meta.ascSel=i;save();render(true)}
 const SAVEKEY="haijing-xingta-v1";
-let meta={gems:60,tickets:0,skins:[0],skin:0,wins:0,runs:0,codex:{cards:[],enemies:[],relics:[],skins:[0]},stats:{},ach:{},ascUnlocked:0,ascSel:0,bgmOn:true,dailyClaimed:null};
+let meta={tickets:0,skins:[0],skin:0,wins:0,runs:0,bonusGold:0,codex:{cards:[],enemies:[],relics:[],skins:[0]},stats:{},ach:{},ascUnlocked:0,ascSel:0,bgmOn:true,dailyClaimed:null};
 let run=null, battle=null, screen="home", shopStock=null, reward=null, eventState=null, packChoices=null;
 function save(){try{localStorage.setItem(SAVEKEY,JSON.stringify({meta,run}))}catch(e){}}
 function load(){try{const s=JSON.parse(localStorage.getItem(SAVEKEY));if(s){meta={...meta,...s.meta};run=s.run||null;ensureMeta();ensureMap()}}catch(e){}ensureMeta()}
@@ -660,7 +666,8 @@ const cls=CLASSES[opts.cls]?opts.cls:(CLASSES[meta.clsSel]?meta.clsSel:"swordsma
 const deck=CLS.deck.flatMap(([id,n])=>[...Array(n)].map(()=>({id,up:0})));
 if(mod&&mod.id==="slim"){const ai=deck.findIndex(c=>CARDS[c.id].t==="atk");if(ai>=0)deck.splice(ai,1);
 const bi=deck.findIndex(c=>CARDS[c.id].blk&&!CARDS[c.id].dmg);if(bi>=0)deck.splice(bi,1);deck.push({id:CLS.slimCard,up:0})}
-run={cls,hp:maxhp,maxhp,gold:mod&&mod.id==="merchant"?250:90,act:0,floor:0,relics:[CLS.relic],
+const bonusGold=meta.bonusGold||0;meta.bonusGold=0;
+ run={cls,hp:maxhp,maxhp,gold:(mod&&mod.id==="merchant"?250:90)+bonusGold,act:0,floor:0,relics:[CLS.relic],
  potions:mod&&mod.id==="alchemist"?3:1,deck,
  map:daily?withSeed(hashSeed(date+"-act0"),()=>genMap(0)):genMap(0),pos:-1,path:[],
  asc,daily:daily?date:null,mod:mod?mod.id:null};
@@ -672,7 +679,7 @@ if(mod&&mod.id==="alchemist"){const cand=Object.keys(CARDS).filter(id=>CARDS[id]
  meta.stats.maxDeck=Math.max(meta.stats.maxDeck,run.deck.length);
  meta.stats.bestAct=Math.max(meta.stats.bestAct,1);meta.stats.bestFloor=Math.max(meta.stats.bestFloor,1);
  battle=null;screen="map";save();render();
- toast(daily?`每日挑戰・${CLS.n}：${mod.d}`:`以【${CLS.n}】開始爬塔！`)}
+ toast((daily?`每日挑戰・${CLS.n}：${mod.d}`:`以【${CLS.n}】開始爬塔！`)+(bonusGold?`（含獎勵金幣 +${bonusGold}）`:""))}
 function genMap(act){const floors=[];
  for(let f=0;f<8;f++){const nodes=[];
  for(let i=0;i<3;i++){let type;
@@ -718,7 +725,7 @@ function nodeX(f,i){return f===8?50:[17,50,83][i]}
 function topbar(){const r=run;const pct=r?Math.max(0,Math.min(100,r.hp/r.maxhp*100)):0;
  return `<div class="top">
  ${r?`<span class="pill" title="職業（決定牌組與職業遺物）">職業・${CLASSES[r.cls].n}</span><span class="pill" title="樓層"><img class="resic" src="${ART.icon_tower}" alt="樓層">第 ${r.act+1} 層・${r.floor+1}/9</span><span class="tophp" title="生命"><img src="${ART.icon_heart}" alt="生命"><span class="bar${pct<=30?" low":""}"><i style="width:${pct}%"></i><span>${r.hp}/${r.maxhp}</span></span></span><span class="pill" title="金幣"><img class="resic" src="${ART.icon_coin}" alt="金幣">${r.gold}</span>`:""}
- <span class="pill" title="寶石"><img class="resic" src="${ART.icon_gem}" alt="寶石">${meta.gems}</span><span class="pill" title="外觀券"><img class="resic" src="${ART.icon_ticket}" alt="外觀券">${meta.tickets}</span>${r&&(r.asc||r.daily)?`<span class="pill" title="難度">${r.daily?"每日挑戰・":""}進階 ${r.asc||0}</span>`:""}<span class="sp"></span>
+ ${!r&&meta.bonusGold?`<span class="pill" title="下一局開局金幣"><img class="resic" src="${ART.icon_coin}" alt="金幣">獎勵金幣 ${meta.bonusGold}</span>`:""}<span class="pill" title="外觀券"><img class="resic" src="${ART.icon_ticket}" alt="外觀券">${meta.tickets}</span>${r&&(r.asc||r.daily)?`<span class="pill" title="難度">${r.daily?"每日挑戰・":""}進階 ${r.asc||0}</span>`:""}<span class="sp"></span>
  ${r?`<button class="ghost" onclick="showDeck()"><img class="resic" src="${ART.icon_deck}" alt="">牌組(${r.deck.length})</button><button class="ghost" onclick="showRelics()">遺物(${r.relics.length})</button>`:""}
  <button class="ghost" onclick="showWardrobe()"><img class="resic" src="${ART.icon_ticket}" alt="">衣櫃</button>
   <button class="ghost" onclick="showCodex()">圖鑑</button>
@@ -754,16 +761,16 @@ function homeHTML(){const skinIdx=curSkin(),skin=SKINS[skinIdx];
  <h1>海境星塔</h1><p>選路線爬塔、出牌戰鬥、組出你的牌組，擊敗三層頭目！<br>
  職業：${run?CLASSES[run.cls].n:CLASSES[meta.clsSel].n}（決定牌組／職業遺物）<br>外觀：${skin.n}（${CLASSES[curCls()].n}限定・純裝飾）　・　通關 ${meta.wins} 次　・　挑戰 ${meta.runs} 次</p>
  <div class="row">${run?`<button class="gold" style="font-size:18px" onclick="screen='map';render()">▶ 繼續爬塔（第 ${run.act+1} 層）</button>`:""}
- <button style="font-size:18px" onclick="if(!run||confirm('開始新挑戰？目前進度會被覆蓋（寶石/時裝保留）'))showClassSelect(false)"> ${run?"重新挑戰":"開始爬塔"}</button>
+ <button style="font-size:18px" onclick="if(!run||confirm('開始新挑戰？目前進度會被覆蓋（時裝與獎勵金幣保留）'))showClassSelect(false)"> ${run?"重新挑戰":"開始爬塔"}</button>
  <button class="ghost" onclick="showHelp()"> 玩法</button></div></div></div>
  <div class="panel"><h2>每日挑戰與進階難度</h2>
   ${(()=>{const date=todayKey(),mod=dailyMod(date),claimed=meta.dailyClaimed===date;
    return `<p class="muted">今日規則：<b>${mod.n}</b> — ${mod.d}<br>
-   目標：擊敗三層頭目通關。首次完成領寶石 +100、時裝券 +1；每日地圖與規則固定。${claimed?"<b>今天已領取</b>，可重玩但不重複領獎。":"今天尚未完成。"}<br>
+   目標：擊敗三層頭目通關。首次完成領下一局開局金幣 +180、時裝券 +1；每日地圖與規則固定。${claimed?"<b>今天已領取</b>，可重玩但不重複領獎。":"今天尚未完成。"}<br>
    進階難度已解鎖至 <b>${meta.ascUnlocked}</b>，通關目前最高進階可解鎖下一階；每日挑戰使用目前選擇的進階。</p>
    <div class="ascrow">${[0,1,2,3,4,5].map(i=>`<button class="${meta.ascSel===i?"gold":"ghost"}" ${i>meta.ascUnlocked?"disabled":""} onclick="setAsc(${i})">進階 ${i}${i>meta.ascUnlocked?"（未解鎖）":""}</button>`).join("")}</div>
-   <p class="muted" style="text-align:center">目前選擇：<b>進階 ${meta.ascSel}</b> — ${ASC_EFFECTS[meta.ascSel]}${meta.ascSel>0?"；戰鬥金幣／寶石獎勵 +"+(meta.ascSel*10)+"%":""}</p>
-   <div class="row"><button class="gold" onclick="if(!run||confirm('開始每日挑戰？目前進度會被覆蓋（寶石／時裝保留）'))showClassSelect(true)">開始每日挑戰</button>
+   <p class="muted" style="text-align:center">目前選擇：<b>進階 ${meta.ascSel}</b> — ${ASC_EFFECTS[meta.ascSel]}${meta.ascSel>0?"；戰鬥金幣獎勵 +"+(meta.ascSel*10)+"%":""}</p>
+   <div class="row"><button class="gold" onclick="if(!run||confirm('開始每日挑戰？目前進度會被覆蓋（時裝與獎勵金幣保留）'))showClassSelect(true)">開始每日挑戰</button>
    <button class="ghost" onclick="showCodex()">圖鑑（卡牌 ${meta.codex.cards.length}/${Object.keys(CARDS).length}）</button>
    <button class="ghost" onclick="showAchievements()">成就（${Object.keys(meta.ach).length}/${ACH.length}）</button>
    <button class="ghost bgmBtn" onclick="toggleBgm()">${meta.bgmOn===false?"音樂：關":"音樂：開"}</button></div>`})()}
@@ -771,7 +778,7 @@ function homeHTML(){const skinIdx=curSkin(),skin=SKINS[skinIdx];
   <div class="panel"><h2>玩法概要</h2><p class="muted">
  每層 9 樓，在節點連線圖上<b>只能沿連線選相連的節點</b>前進，每個節點連 2-3 格（頭目層除外），不會只有單選：戰鬥、精英、事件、商店、營火，最後是頭目戰。<br>
  戰鬥每回合 3 能量、抽 5 張牌；<b>先點選一張手牌，再按「出牌」確認</b>才會結算效果（選好後還可點敵人換目標、點別張換牌）。注意敵人頭上的<b>意圖</b>，該擋就擋。易傷讓敵人多受 50% 傷害，虛弱讓敵人攻擊 -25%，敵人頭上意圖傷害會馬上重算顯示。<br>
- 商店可用金幣買卡、買遺物、刪掉不要的卡；寶石 寶石可開卡包三選一（寶石跨局保留）。<br>
+ 商店全部用金幣：買卡、買遺物、刪卡、藥水，以及 100 金幣開卡包三選一。<br>
  擊敗頭目獲得 時裝券 時裝券，到衣櫃抽新外觀。打完三層頭目即通關！</p></div>`}
 function mapHTML(){ensureMap();const names=["潮汐之塔","深淵之塔","星界之塔"];
  const rowH=148,H=9*rowH,cy=f=>(8-f)*rowH+rowH/2,pathSet=new Set((run.path||[]).map(e=>e[0]+":"+e[1]));
@@ -904,16 +911,14 @@ function winBattle(){const b=battle;battle=null;ensureMeta();
  if(b.turn===1)meta.stats.oneTurn++;if(!b.tookDamage)meta.stats.flawless++;
  if(run.hp<=10)meta.stats.lowHpWins++;
  const asc=run.asc||0,rewardMult=1+.1*asc;
- let gold=b.boss?90+rnd(0,30):b.elite?55+rnd(0,20):22+rnd(0,14)+run.act*6;
+ let gold=b.boss?115+rnd(0,35):b.elite?70+rnd(0,25):28+rnd(0,16)+run.act*7;
  if(run.relics.includes("coin"))gold=Math.round(gold*1.5);
+ if(run.mod==="thorn")gold=Math.round(gold*1.5);
  gold=Math.round(gold*rewardMult*(asc>=5?.8:1));
- let gems=b.boss?25:b.elite?12:rnd(3,7);
- if(run.mod==="thorn")gems=Math.round(gems*1.5);
- gems=Math.round(gems*rewardMult);
- if(run.relics.includes("gem"))gems+=4;
- run.gold+=gold;meta.gems+=gems;
+ if(run.relics.includes("gem"))gold+=12;
+ run.gold+=gold;
  if(run.relics.includes("chalice"))run.hp=Math.min(run.maxhp,run.hp+6);
- reward={gold,gems,cards:rollCards(3,run.relics.includes("lens")?12:0),elite:b.elite,boss:b.boss,
+ reward={gold,cards:rollCards(3,run.relics.includes("lens")?12:0),elite:b.elite,boss:b.boss,
 relic:b.elite?rollRelic():null,ticket:b.boss?1:0,tookCard:false,
 enchants:b.boss?sample(Object.keys(ENCHANTS),3):[],enchDone:false,enchSkipped:false,finalBoss:b.boss&&run.act>=2};
  if(reward.relic)gainRelic(reward.relic);
@@ -940,11 +945,11 @@ function finishReward(){const boss=reward.boss;reward=null;ensureMeta();
  if(boss){if(run.act>=2){const asc=run.asc||0,daily=run.daily;meta.wins++;
   meta.stats.ascClear=Math.max(meta.stats.ascClear,asc);
   if(asc>=meta.ascUnlocked&&asc<5)meta.ascUnlocked=asc+1;
-  let bonus=50,dailyBonus=false;
-  if(daily&&meta.dailyClaimed!==daily){meta.dailyClaimed=daily;meta.stats.dailyWins++;bonus+=100;meta.tickets+=1;dailyBonus=true}
-  meta.gems+=bonus;meta.lastClearBonus=bonus;meta.lastClearDaily=dailyBonus;
+  let bonus=120,dailyBonus=false;
+  if(daily&&meta.dailyClaimed!==daily){meta.dailyClaimed=daily;meta.stats.dailyWins++;bonus+=180;meta.tickets+=1;dailyBonus=true}
+  meta.bonusGold=(meta.bonusGold||0)+bonus;meta.lastClearBonus=bonus;meta.lastClearDaily=dailyBonus;
   run=null;screen="end";save();render();checkAch();
-  if(dailyBonus)setTimeout(()=>toast("每日挑戰完成！寶石 +100、時裝券 +1"),350);
+  if(dailyBonus)setTimeout(()=>toast("每日挑戰完成！下一局開局金幣 +180、時裝券 +1"),350);
   return}
  run.act++;run.floor=0;run.map=run.daily?withSeed(hashSeed(run.daily+"-act"+run.act),()=>genMap(run.act)):genMap(run.act);run.pos=-1;run.path=[];
  meta.stats.bestAct=Math.max(meta.stats.bestAct,run.act+1);
@@ -955,7 +960,7 @@ function finishReward(){const boss=reward.boss;reward=null;ensureMeta();
 function loseRun(){battle=null;const act=run.act+1,floor=run.floor+1;run=null;save();
  $("#app").innerHTML=topbar()+`<div class="panel" style="text-align:center;padding:36px">
  <img class="bigart" src="${ART.statue}" alt=""><h2>倒在第 ${act} 層 ${floor} 樓……</h2>
- <p class="muted">寶石、時裝券與外觀都保留著，下一趟會更強。</p>
+ <p class="muted">時裝券、外觀與獎勵金幣都保留著，下一趟會更強。</p>
  <div class="row"><button class="gold" onclick="showClassSelect(false)"> 再挑戰一次</button>
  <button class="ghost" onclick="screen='home';render()"> 回大廳</button></div></div>`}
 function intentDmg(e){let d=e.intent.v;if(e.weak>0)d=Math.floor(d*.75);if(battle&&battle.pvul>0)d=Math.floor(d*1.5);return d}
@@ -1006,7 +1011,7 @@ function battleHTML(){const b=battle,skinIdx=curSkin(),skin=SKINS[skinIdx];
 function rewardHTML(){const r=reward;
  return `<div class="panel" style="text-align:center"><img class="bigart" src="${ART[r.boss?'relic_crown':'trophy']}" alt="">
  <h2>${r.boss?"頭目擊敗！":"戰鬥勝利！"}</h2>
- <p class="muted">獲得 金幣 ${r.gold} 金幣、寶石 ${r.gems} 寶石
+ <p class="muted">獲得 金幣 ${r.gold} 金幣
  ${r.ticket?`<br>時裝券 獲得時裝券 ×1，去衣櫃抽新外觀！`:""}</p>
  ${r.relic?`<div class="item" style="max-width:420px;margin:14px auto;border:2px solid #ffd35c;box-shadow:0 0 18px #ffd35c55"><div style="color:#ffd35c;font-weight:800;letter-spacing:2px">✦ 菁英獎勵・獲得遺物 ✦</div><div class="ic"><img src="${relicArt(r.relic)}" alt="${RELICS[r.relic].n}"></div><b style="font-size:20px">${RELICS[r.relic].n}</b><small style="font-size:15px">${RELICS[r.relic].d}</small><small>已自動加入你的遺物，不用再點選</small></div>`:r.elite?`<p class="muted">菁英獎勵：遺物已全收集，這次沒有新遺物。</p>`:""}
  ${r.boss?(r.enchDone?`<div class="item" style="max-width:520px;margin:14px auto;border:2px solid #b06ee8;box-shadow:0 0 18px #b06ee855"><div style="color:#d9b8ff;font-weight:800;letter-spacing:2px">✦ 頭目獎勵・卡牌附魔完成 ✦</div><b style="font-size:19px">【${r.enchCard}】獲得【${r.enchName}】</b><small>${ENCHANTS[Object.keys(ENCHANTS).find(k=>ENCHANTS[k].n===r.enchName)].d}。附魔跟著這張卡，升級／融合都保留。</small></div>`
@@ -1016,11 +1021,11 @@ function rewardHTML(){const r=reward;
  <div class="choices">${r.cards.map((c,i)=>cardHTML(c,`takeRewardCard(${i})`,r.tookCard)).join("")}</div>
  <div class="row" style="margin-top:18px"><button class="gold" style="font-size:17px" ${r.boss&&!r.enchDone&&!r.enchSkipped?"disabled":""} onclick="finishReward()">${r.boss&&!r.enchDone&&!r.enchSkipped?"先選附魔（或跳過）":r.boss?(r.finalBoss?"通關 ▶":"前往下一層 ▶"):"繼續前進 ▶"}</button></div></div>`}
 function price(base){let p=base;if(run.relics.includes("crown"))p*=.8;if((run.asc||0)>=5)p*=1.2;return Math.round(p)}
-function genShop(){shopStock={cards:rollCards(3).map(c=>({...c,price:price(CARDS[c.id].r==="傳說"?150:CARDS[c.id].r==="稀有"?95:55),sold:false})),
- relic:(()=>{const r=rollRelic();if(r)markCodex("relics",r);return r})(),relicPrice:price(160),removePrice:price(75),potionPrice:price(50)};packChoices=null}
+function genShop(){shopStock={cards:rollCards(3).map(c=>({...c,price:price(CARDS[c.id].r==="傳說"?165:CARDS[c.id].r==="稀有"?105:60),sold:false})),
+ relic:(()=>{const r=rollRelic();if(r)markCodex("relics",r);return r})(),relicPrice:price(175),removePrice:price(80),potionPrice:price(55),packPrice:price(100)};packChoices=null}
 function shopHTML(){const s=shopStock;
  return `<div class="panel"><h2> 星塔商店</h2>
- <p class="muted">金幣 金幣 ${run.gold}　寶石 寶石 ${meta.gems}。買卡強化牌組，刪掉弱卡讓牌組更精簡。</p>
+ <p class="muted">金幣 金幣 ${run.gold}。買卡強化牌組，刪掉弱卡讓牌組更精簡。</p>
  <h3>卡牌</h3>${typeLegend()}<div class="choices">${s.cards.map((c,i)=>
  `<div>${cardHTML(c,"",c.sold)}<button style="width:100%;margin-top:8px" ${c.sold||run.gold<c.price?"disabled":""} onclick="buyCard(${i})">${c.sold?"已售出":"金幣 "+c.price+" 買下"}</button></div>`).join("")}</div>
  <div class="grid">
@@ -1031,8 +1036,8 @@ function shopHTML(){const s=shopStock;
  <button ${run.gold<s.removePrice?"disabled":""} onclick="showRemove()">金幣 ${s.removePrice} 刪一張</button></div>
  <div class="item"><div class="ic"><img src="${ART.potion}" alt=""></div><b>回復藥水</b><small>戰鬥中回復 20 點生命（現有 ${run.potions}）</small>
  <button ${run.gold<s.potionPrice?"disabled":""} onclick="buyPotion()">金幣 ${s.potionPrice} 買下</button></div>
- <div class="item" style="border-color:#ffd35c"><div class="ic"><img src="${ART.pack}" alt=""></div><b>寶石卡包</b><small>開包三選一，高稀有度機率提升</small>
- <button class="gold" ${meta.gems<30||packChoices?"disabled":""} onclick="openPack()">寶石 30 開卡包</button></div>
+ <div class="item" style="border-color:#ffd35c"><div class="ic"><img src="${ART.pack}" alt=""></div><b>金幣卡包</b><small>開包三選一，高稀有度機率提升</small>
+ <button class="gold" ${run.gold<s.packPrice||packChoices?"disabled":""} onclick="openPack()">金幣 ${s.packPrice} 開卡包</button></div>
  </div>
  ${packChoices?`<h3> 卡包開出，選一張加入牌組</h3><div class="choices">${packChoices.map((c,i)=>cardHTML(c,`takePack(${i})`)).join("")}</div>`:""}
  <div class="row" style="margin-top:18px"><button class="gold" style="font-size:17px" onclick="leaveNode()">離開商店 ▶</button></div></div>`}
@@ -1043,7 +1048,7 @@ function buyRelic(){if(run.gold<shopStock.relicPrice||!shopStock.relic)return;
  toast(`獲得遺物【${RELICS[shopStock.relic].n}】`);shopStock.relic=null;save();render();checkAch()}
 function buyPotion(){if(run.gold<shopStock.potionPrice)return;
  run.gold-=shopStock.potionPrice;run.potions++;save();render()}
-function openPack(){if(meta.gems<30)return;meta.gems-=30;ensureMeta();meta.stats.packs++;packChoices=rollCards(3,18);save();render();checkAch()}
+function openPack(){if(!shopStock||run.gold<shopStock.packPrice||packChoices)return;run.gold-=shopStock.packPrice;ensureMeta();meta.stats.packs++;packChoices=rollCards(3,18);save();render();checkAch()}
 function takePack(i){run.deck.push(packChoices[i]);ensureMeta();meta.stats.maxDeck=Math.max(meta.stats.maxDeck,run.deck.length);toast(`獲得【${CARDS[packChoices[i].id].n}】`);packChoices=null;save();render();checkAch()}
 function showRemove(){openSheet(`<h2> 選一張要移除的卡（金幣 ${shopStock.removePrice}）</h2>
  ${typeLegend()}<div class="decklist">${run.deck.map((c,i)=>`<button class="mini ${cardVal(c).t}" onclick="doRemove(${i})"><b>${cardThumb(c)}${cardVal(c).n}${c.up?"＋":""}${c.fuse?'<span class="fusetag">融合</span>':""}${enchTag(c)}${typeBadge(c)}</b>${cardDesc(c)}</button>`).join("")}</div>
@@ -1103,19 +1108,19 @@ const EVENTS=[
  b:{n:"撈泉底（隨機遺物，失去 10 生命）",f:()=>{evLose(10);const r=rollRelic();if(r){gainRelic(r);return "撈到了遺物「"+RELICS[r].n+"」！但被泉底的尖石劃傷。"}return "只撈到一把貝殼，還被劃傷了。"}},
  c:{n:"裝一瓶泉水（藥水 +1）",f:()=>{run.potions++;return "你把星光泉水裝進瓶子，戰鬥時能回復生命。"}}},
  {t:"流浪占星師",art:"astro",d:"「年輕人，要我幫你看看命運嗎？」她攤開星盤。",
- a:{n:"請她占卜（寶石 +15）",f:()=>{meta.gems+=15;return "她指出藏寶的位置，你挖到了寶石！"}},
+ a:{n:"請她占卜（金幣 +45）",f:()=>{run.gold+=45;return "她指出藏寶的位置，你挖到了一袋金幣！"}},
  b:{n:"請她強化（隨機升級 2 張卡）",f:()=>{const g=evUpgrade(2);return g.length?"星光注入「"+g.join("、")+"」，變強了！":"你的卡都已經升級過了，她笑著退回星光。"}},
  c:{n:"問她塔頂的事（回 15% 生命）",f:()=>{evHeal(.15);return "她講了塔頂守護者的往事，你邊聽邊休息，精神好多了。"}}},
  {t:"漂流寶箱",art:"chest",d:"寶箱半埋在沙裡，鎖頭已經鏽蝕，看起來能用蠻力打開。",
  a:{n:"打開寶箱（金幣 +70）",f:()=>{run.gold+=70;return "滿滿的金幣！"}},
  b:{n:"小心拆解（隨機獲得一張卡）",f:()=>{return "拆出了「"+evGainCard(40)+"」！"}},
- c:{n:"把寶箱推回海裡",f:()=>{meta.gems+=6;return "寶箱漂遠前，箱蓋彈出一顆寶石滾到你腳邊。寶石 +6。"}}},
- {t:"古老石像",art:"statue",d:"石像手裡捧著一顆心臟形狀的寶石，底座刻著「獻上鮮血，換取力量」。",
+ c:{n:"把寶箱推回海裡（金幣 +18）",f:()=>{run.gold+=18;return "寶箱漂遠前，箱蓋彈出一串金幣滾到你腳邊。金幣 +18。"}}},
+ {t:"古老石像",art:"statue",d:"石像手裡捧著一顆心臟形狀的星石，底座刻著「獻上鮮血，換取力量」。",
  a:{n:"獻血（失去 12 生命，生命上限 +10）",f:()=>{evLose(12);run.maxhp+=10;return "石像的眼睛亮起，你感到更強壯了。"}},
  b:{n:"獻上金幣（金幣 -60，隨機遺物）",cond:()=>run.gold>=60,f:()=>{run.gold-=60;const r=rollRelic();if(r){gainRelic(r);return "石像吐出一件遺物「"+RELICS[r].n+"」。" }run.gold+=60;return "石像毫無反應，金幣被退了回來。"}},
  c:{n:"轉身離開",f:()=>"你決定不冒這個險。"}},
  {t:"迷路的信使海鷗",art:"scene0",d:"一隻海鷗腳上綁著信，繞著你打轉，好像找不到收信的人。",
- a:{n:"幫牠看信（寶石 +12）",f:()=>{meta.gems+=12;return "信上是藏寶座標的一角，你順路挖到了寶石。海鷗開心地飛走了。"}},
+ a:{n:"幫牠看信（金幣 +36）",f:()=>{run.gold+=36;return "信上是藏寶座標的一角，你順路挖到了一袋金幣。海鷗開心地飛走了。"}},
  b:{n:"餵牠吃東西（回 18% 生命）",f:()=>{evHeal(.18);return "海鷗吃飽後叼來一串海葡萄謝你，清甜又解渴。"}},
  c:{n:"跟著牠走（隨機升級 1 張卡）",f:()=>{const g=evUpgrade(1);return g.length?"牠帶你到一座小祭壇，星光強化了「"+g[0]+"」。":"牠帶你繞了一圈又回到原地，至少風景不錯。"}}},
  {t:"沉船遺跡",art:"scene1",d:"半截沉船卡在礁石間，船艙裡隱約有金屬反光，水流卻很急。",
@@ -1125,22 +1130,22 @@ const EVENTS=[
  {t:"神秘小攤",art:"shop",d:"斗篷商人攤開布包：「好貨不等人，買定離手。」",
  a:{n:"買神秘卡包（金幣 -100，隨機高稀有卡）",cond:()=>run.gold>=100,f:()=>{run.gold-=100;return "布包裡是「"+evGainCard(45)+"」，商人眨了眨眼消失在霧裡。"}},
  b:{n:"賣一瓶藥水（藥水 -1，金幣 +60）",cond:()=>run.potions>0,f:()=>{run.potions--;run.gold+=60;return "商人如獲至寶，立刻數了金幣給你。"}},
- c:{n:"只看不買",f:()=>{meta.gems+=4;return "商人塞給你一顆小寶石當見面禮：「下次記得帶錢。」寶石 +4。"}}},
+ c:{n:"只看不買（金幣 +12）",f:()=>{run.gold+=12;return "商人塞給你幾枚金幣當見面禮：「下次記得帶錢。」金幣 +12。"}}},
  {t:"受傷的小海龜",art:"turtle",d:"小海龜被漁網纏住，殼上有一道裂痕，正無助地划水。",
- a:{n:"用藥水治療（藥水 -1，寶石 +20）",cond:()=>run.potions>0,f:()=>{run.potions--;meta.gems+=20;evHeal(.1);return "海龜恢復精神，繞著你游了一圈，還頂來一顆亮晶晶的寶石。"}},
+ a:{n:"用藥水治療（藥水 -1，金幣 +60）",cond:()=>run.potions>0,f:()=>{run.potions--;run.gold+=60;evHeal(.1);return "海龜恢復精神，繞著你游了一圈，還頂來一袋亮晶晶的金幣。"}},
  b:{n:"剪開漁網包紮（回 12% 生命）",f:()=>{evHeal(.12);return "你小心剪開漁網，海龜媽媽在遠處看著你，之後的路好像變順了。"}},
  c:{n:"把牠推回深水區",f:()=>{run.gold+=40;return "牠臨走前蹭了蹭你的手，沙灘上留下一枚古金幣串（金幣 +40）。"}}},
  {t:"星塵裂縫",art:"scene2",d:"空氣中裂開一道閃著星塵的縫隙，裡面傳來遙遠的鐘聲。",
  a:{n:"伸手進裂縫（搏升級，風險受傷）",f:()=>{if(Math.random()<.55){const g=evUpgrade(2);return g.length?"星塵纏上你的卡「"+g.join("、")+"」，升級了！":"星塵繞了一圈，你的卡都已升級，只好空手而回。"}evLose(12);return "裂縫突然收縮，星塵割傷了你的手（失去 12 生命）。"}},
- b:{n:"收集星塵（寶石 +14）",f:()=>{meta.gems+=14;return "你用瓶子收集星塵，它們凝結成寶石。"}},
+ b:{n:"收集星塵（金幣 +42）",f:()=>{run.gold+=42;return "你用瓶子收集星塵，商人願意出高價收購。金幣 +42。"}},
  c:{n:"封印裂縫（回 22% 生命）",f:()=>{evHeal(.22);return "裂縫合上時灑下溫暖的光，傷口慢慢癒合。"}}},
  {t:"古代祭壇",art:"relic_crown",d:"祭壇上的凹槽形狀像一張卡，旁邊刻著「以牌換寶」。",
- a:{n:"獻祭隨機一張卡（換隨機遺物）",cond:()=>run.deck.length>5,f:()=>{const i=Math.floor(Math.random()*run.deck.length);const gone=cardVal(run.deck[i]).n;run.deck.splice(i,1);const r=rollRelic();if(r){gainRelic(r);return "「"+gone+"」化作光點，祭壇升起遺物「"+RELICS[r].n+"」。" }meta.gems+=25;return "「"+gone+"」化作光點，祭壇回贈你寶石 +25。"}},
+ a:{n:"獻祭隨機一張卡（換隨機遺物）",cond:()=>run.deck.length>5,f:()=>{const i=Math.floor(Math.random()*run.deck.length);const gone=cardVal(run.deck[i]).n;run.deck.splice(i,1);const r=rollRelic();if(r){gainRelic(r);return "「"+gone+"」化作光點，祭壇升起遺物「"+RELICS[r].n+"」。" }run.gold+=75;return "「"+gone+"」化作光點，祭壇回贈你金幣 +75。"}},
  b:{n:"獻血祈福（失去 10 生命，生命上限 +8）",f:()=>{evLose(10);run.maxhp+=8;return "祭壇的紋路亮起，你的體魄變得更強健。"}},
  c:{n:"在祭壇邊冥想（回 15% 生命）",f:()=>{evHeal(.15);return "心靜下來，呼吸也順了。"}}},
  {t:"潮汐賭局",art:"relic_coin",d:"老水手搖著骰盅：「押大小，贏了翻倍，輸了別哭。」",
  a:{n:"押 50 金幣（50% 得 130）",cond:()=>run.gold>=50,f:()=>{run.gold-=50;if(Math.random()<.5){run.gold+=130;return "開盅大吉！你贏得 130 金幣。"}return "差一點……50 金幣進了老水手的口袋。"}},
- b:{n:"押運氣換寶石（50% 寶石 +24）",f:()=>{if(Math.random()<.5){meta.gems+=24;return "骰子停在星星面，老水手不情願地推來寶石。"}evLose(6);return "輸了還被海浪潑了一身，嗆得失去 6 生命。"}},
+ b:{n:"押運氣（50% 金幣 +72）",f:()=>{if(Math.random()<.5){run.gold+=72;return "骰子停在星星面，老水手不情願地推來一袋金幣。"}evLose(6);return "輸了還被海浪潑了一身，嗆得失去 6 生命。"}},
  c:{n:"不賭，喝杯熱茶（回 10% 生命）",f:()=>{evHeal(.1);return "老水手聳聳肩，倒了杯熱茶給你。"}}},
  {t:"鍛造師的鐵砧",art:"relic_blade",d:"無人的鐵砧還冒著熱氣，錘子旁放著價目表，字跡工整。",
  a:{n:"付費鍛造（金幣 -80，隨機升級 2 張卡）",cond:()=>run.gold>=80,f:()=>{run.gold-=80;const g=evUpgrade(2);if(!g.length)run.gold+=80;return g.length?"鐵砧自己動了起來，「"+g.join("、")+"」煥然一新。":"你的卡都已升級，鐵砧把金幣退了回來。"}},
@@ -1149,9 +1154,9 @@ const EVENTS=[
  {t:"夢境之門",art:"astro",d:"一扇門立在霧中，門後傳來熟悉的海浪聲，像是回到出發的那天。",
  a:{n:"走進夢境（回 40% 生命，隨機一張卡降級）",f:()=>{evHeal(.4);const cand=run.deck.map((c,i)=>i).filter(i=>run.deck[i].up);if(cand.length){const i=pick(cand);run.deck[i].up=0;return "夢裡一切如初，醒來傷好了大半，但「"+cardVal(run.deck[i]).n+"」的強化消失了。"}return "夢裡一切如初，醒來傷好了大半。"}},
  b:{n:"在門邊小睡（回 20% 生命）",f:()=>{evHeal(.2);return "短短一覺，精神恢復不少。"}},
- c:{n:"敲敲門就走（寶石 +8）",f:()=>{meta.gems+=8;return "門縫裡滾出一顆寶石，像是夢境的回禮。"}}},
+ c:{n:"敲敲門就走（金幣 +24）",f:()=>{run.gold+=24;return "門縫裡滾出一串金幣，像是夢境的回禮。"}}},
  {t:"珊瑚迷宮",art:"coral",d:"珊瑚長成迷宮的形狀，中心隱約有寶光，通道卻又窄又尖。",
- a:{n:"深入中心（失去 8 生命，金幣 +90、寶石 +10）",f:()=>{evLose(8);run.gold+=90;meta.gems+=10;return "你擠到中心抱出寶箱，手臂被珊瑚刮傷，但收穫滿滿。"}},
+ a:{n:"深入中心（失去 8 生命，金幣 +120）",f:()=>{evLose(8);run.gold+=120;return "你擠到中心抱出寶箱，手臂被珊瑚刮傷，但收穫滿滿。"}},
  b:{n:"沿外圍探索（金幣 +40）",f:()=>{run.gold+=40;return "外圍散落著沉船的金幣，你撿了不少。"}},
  c:{n:"在迷宮口休息（回 14% 生命）",f:()=>{evHeal(.14);return "珊瑚擋住了海風，是個休息的好地方。"}}},
  {t:"遺忘的圖書館",art:"pack",d:"塔牆裡藏著一間小圖書館，書頁自動翻動，像在等讀者。",
@@ -1179,7 +1184,7 @@ function doEvent(k){const opt=eventState.ev[k];if(!opt||(opt.cond&&!opt.cond()))
  save();render();checkAch()}
 function endHTML(){return `<div class="panel" style="text-align:center;padding:36px">
  <img class="bigart" src="${ART.trophy}" alt=""><h2>登頂成功！</h2>
- <p class="muted">你擊敗了星塔之主，星輝重新照亮海境。<br>通關獎勵 寶石 +${meta.lastClearBonus||50} 已入帳${meta.lastClearDaily?"（含每日挑戰獎勵，另得時裝券 +1）":""}（目前 寶石 ${meta.gems}），時裝券 ${meta.tickets} 張記得去衣櫃抽外觀！</p>
+ <p class="muted">你擊敗了星塔之主，星輝重新照亮海境。<br>通關獎勵 下一局開局金幣 +${meta.lastClearBonus||120}${meta.lastClearDaily?"（含每日挑戰獎勵，另得時裝券 +1）":""}（待領獎勵金幣 ${meta.bonusGold||0}），時裝券 ${meta.tickets} 張記得去衣櫃抽外觀！</p>
  <div class="row"><button class="gold" onclick="showClassSelect(false)"> 再爬一次</button>
  <button onclick="showWardrobe()">時裝券 去衣櫃</button>
  <button class="ghost" onclick="screen='home';render()"> 回大廳</button></div></div>`}
@@ -1218,11 +1223,11 @@ function showCodex(tab){ensureMeta();if(tab)codexTab=tab;
  <div class="codexgrid">${body}</div>
  <div class="row" style="margin-top:16px"><button class="ghost" onclick="closeSheet()">關閉</button></div>`)}
 function showAchievements(){ensureMeta();const done=Object.keys(meta.ach).length;
- openSheet(`<h2>成就（${done}/${ACH.length}）</h2><p class="muted">達成時自動領取寶石獎勵。</p>
+ openSheet(`<h2>成就（${done}/${ACH.length}）</h2><p class="muted">達成時自動領取金幣獎勵（進行中直接入帳，否則下一局開局領取）。</p>
  <div class="achlist">${ACH.map(a=>{const [cur,target]=a.prog(),unlocked=!!meta.ach[a.id];
   const pct=Math.max(0,Math.min(100,cur/target*100));
   return `<div class="ach${unlocked?" done":""}"><div class="ahead"><b>${unlocked?"★ ":""}${a.n}</b>
-  <span class="pill">${unlocked?"已解鎖":"寶石 +"+a.reward}</span></div>
+  <span class="pill">${unlocked?"已解鎖":"金幣 +"+(a.reward*3)}</span></div>
   <small>${a.d}（${Math.min(cur,target)}/${target}）</small>
   <div class="progress"><i style="width:${pct}%"></i></div></div>`}).join("")}</div>
  <div class="row" style="margin-top:16px"><button class="ghost" onclick="closeSheet()">關閉</button></div>`)}
@@ -1280,11 +1285,11 @@ function showHelp(){openSheet(`<h2> 玩法說明</h2><p class="muted">
  <b>卡片顏色</b>：<span style="color:#ff8a7a;font-weight:900">紅色＝攻擊卡</span>（造成傷害）、<span style="color:#8ab8ff;font-weight:900">藍色＝技能卡</span>（格擋・抽牌・回復）、<span style="color:#c9a0ff;font-weight:900">紫色＝能力卡</span>（本場持續強化）。<br><br>
  <b>戰鬥</b>：每回合 3 能量抽 5 張，<b>先點選手牌，再按「出牌」確認</b>才結算傷害與效果；選好後可點敵人切換目標、點別張換牌或取消選擇。敵人頭上是下回合意圖（攻擊/防禦/強化）。格擋抵擋傷害、回合開始消失；易傷 +50% 受傷；虛弱 -25% 攻擊（意圖傷害立即重算）；力量每點 +1 攻擊卡傷害；消耗卡本場只用一次。<br><br>
  <b>營火融合</b>：營火可選兩張卡融合一張（先選的圖在上、後選的在下，金框拼接），能力約打 75 折、費用取兩張較高者，原兩張卡消失、牌組變薄，並消耗這次營火機會（不能再休息或升級）。融合卡之後也能在營火升級。<br><br>
-<b>商店</b>：金幣買卡、遺物、藥水、刪卡；寶石 30 寶石開卡包三選一。寶石與時裝跨局保留，爬塔失敗也不會消失。<br><br>
- <b>頭目、附魔與時裝</b>：擊敗頭目得時裝券＋寶石，並可三選一卡牌附魔（烈焰／守護／疾風／生命／劇毒／荊棘／星輝／力量），再選一張牌組卡套用（選卡畫面比照營火升級，列附魔前／後；也可跳過）。附魔在打出該卡時額外觸發，跟著卡保留，升級與融合都不會消失；已附魔的卡再附魔會取代舊附魔。進下一層回 30% 生命；三層全破通關。衣櫃用時裝券抽外觀。<br><br>
- <b>每日挑戰</b>：每天有固定地圖與一條特殊規則，擊敗三層頭目通關，首次完成領寶石 +100、時裝券 +1。<br><br>
- <b>進階難度</b>：通關目前最高進階可解鎖下一階（最高進階 5）。進階越高敵人越強，戰鬥金幣／寶石獎勵也越高。<br><br>
- <b>圖鑑與成就</b>：遇見的卡牌、敵人、遺物與外觀會收錄進圖鑑；達成成就自動領寶石。<br><br>
+<b>商店與金幣</b>：全部消費都用金幣——買卡（普通 60／稀有 105／傳說 165）、遺物 175、藥水 55、刪卡 80 起（每次 +25）、100 金幣開卡包三選一（高稀有度機率提升，王冠遺物與進階 5 會影響價格）。戰鬥金幣：普通戰約 28-44（隨層數增加）、精英約 70-95、頭目約 115-150；成就、通關與每日挑戰的獎勵金幣，進行中直接入帳，否則下一局開局領取。時裝跨局保留。<br><br>
+ <b>頭目、附魔與時裝</b>：擊敗頭目得金幣＋時裝券，並可三選一卡牌附魔（烈焰／守護／疾風／生命／劇毒／荊棘／星輝／力量），再選一張牌組卡套用（選卡畫面比照營火升級，列附魔前／後；也可跳過）。附魔在打出該卡時額外觸發，跟著卡保留，升級與融合都不會消失；已附魔的卡再附魔會取代舊附魔。進下一層回 30% 生命；三層全破通關。衣櫃用時裝券抽外觀。<br><br>
+ <b>每日挑戰</b>：每天有固定地圖與一條特殊規則，擊敗三層頭目通關，首次完成領下一局開局金幣 +180、時裝券 +1。<br><br>
+ <b>進階難度</b>：通關目前最高進階可解鎖下一階（最高進階 5）。進階越高敵人越強，戰鬥金幣獎勵也越高。<br><br>
+ <b>圖鑑與成就</b>：遇見的卡牌、敵人、遺物與外觀會收錄進圖鑑；達成成就自動領金幣。<br><br>
  <b>音樂</b>："Angevin B" Kevin MacLeod (incompetech.com)，Licensed under Creative Commons: By Attribution 4.0（https://creativecommons.org/licenses/by/4.0/），已壓縮轉檔並循環播放。頂欄可開關音樂。<br><br>
  <b>存檔</b>：自動存在瀏覽器；匯出/匯入 JSON 可搬到其他裝置。</p>
  <div class="row"><button class="gold" onclick="closeSheet()">知道了</button></div>`)}
