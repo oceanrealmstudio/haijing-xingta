@@ -342,7 +342,7 @@ mechcore:{n:"蒸汽核心",cls:"mech",artImg:"relic_shell",d:"職業遺物：每
 crown:{n:"小小王冠",ic:"",d:"商店價格降低 20%。"},
 };
 const SKINS=[
- {n:"星塔劍士",art:"",hue:0,d:"最初的冒險裝束。"},
+ {n:"星輝旅裝",art:"",hue:0,d:"最初的冒險裝束（純裝飾）。"},
  {n:"櫻花巫女",art:"",hue:300,d:"櫻花色外觀。"},
  {n:"深海歌姬",art:"",hue:160,d:"人魚歌姬外觀。"},
  {n:"黃金騎士",art:"",hue:45,d:"閃耀的黃金鎧甲。"},
@@ -507,7 +507,7 @@ function nodeX(f,i){return f===8?50:[17,50,83][i]}
 
 function topbar(){const r=run;const pct=r?Math.max(0,Math.min(100,r.hp/r.maxhp*100)):0;
  return `<div class="top">
- ${r?`<span class="pill" title="職業">${CLASSES[r.cls].n}</span><span class="pill" title="樓層"><img class="resic" src="${ART.icon_tower}" alt="樓層">第 ${r.act+1} 層・${r.floor+1}/9</span><span class="tophp" title="生命"><img src="${ART.icon_heart}" alt="生命"><span class="bar${pct<=30?" low":""}"><i style="width:${pct}%"></i><span>${r.hp}/${r.maxhp}</span></span></span><span class="pill" title="金幣"><img class="resic" src="${ART.icon_coin}" alt="金幣">${r.gold}</span>`:""}
+ ${r?`<span class="pill" title="職業（決定牌組與職業遺物）">職業・${CLASSES[r.cls].n}</span><span class="pill" title="樓層"><img class="resic" src="${ART.icon_tower}" alt="樓層">第 ${r.act+1} 層・${r.floor+1}/9</span><span class="tophp" title="生命"><img src="${ART.icon_heart}" alt="生命"><span class="bar${pct<=30?" low":""}"><i style="width:${pct}%"></i><span>${r.hp}/${r.maxhp}</span></span></span><span class="pill" title="金幣"><img class="resic" src="${ART.icon_coin}" alt="金幣">${r.gold}</span>`:""}
  <span class="pill" title="寶石"><img class="resic" src="${ART.icon_gem}" alt="寶石">${meta.gems}</span><span class="pill" title="外觀券"><img class="resic" src="${ART.icon_ticket}" alt="外觀券">${meta.tickets}</span>${r&&(r.asc||r.daily)?`<span class="pill" title="難度">${r.daily?"每日挑戰・":""}進階 ${r.asc||0}</span>`:""}<span class="sp"></span>
  ${r?`<button class="ghost" onclick="showDeck()"><img class="resic" src="${ART.icon_deck}" alt="">牌組(${r.deck.length})</button><button class="ghost" onclick="showRelics()">遺物(${r.relics.length})</button>`:""}
  <button class="ghost" onclick="showWardrobe()"><img class="resic" src="${ART.icon_ticket}" alt="">衣櫃</button>
@@ -530,10 +530,10 @@ function render(keepScroll){const y=window.scrollY;const app=$("#app");
  window.scrollTo(0,keepScroll?y:0)}
 let pendingDaily=false;
 function showClassSelect(daily){ensureMeta();pendingDaily=!!daily;
-openSheet(`<h2>選擇職業</h2><p class="muted">每個職業初始牌組、生命與職業遺物都不同，獎勵／商店／卡包只會出現通用卡與你的職業專屬卡。${pendingDaily?"（每日挑戰）":""}</p>
+openSheet(`<h2>選擇職業</h2><p class="muted">職業決定初始牌組、生命、專屬卡與職業遺物，獎勵／商店／卡包只會出現通用卡與你的職業專屬卡。外觀只是裝飾，不影響牌組、遺物或能力，任何職業都能穿任何外觀（衣櫃更換）；卡片立繪是該職業的代表外觀，實際穿著以衣櫃為準。${pendingDaily?"（每日挑戰）":""}</p>
 <div class="classgrid">${Object.entries(CLASSES).map(([id,c])=>{const excl=Object.values(CARDS).filter(x=>x.cls===id&&!x.starter).length;
 return `<div class="classcard${meta.clsSel===id?" sel":""}"><img src="${ART['skin'+c.skin]}" alt="${c.n}立繪">
-<b style="font-size:19px">${c.n}</b><small><b>${c.style}</b><br>${c.desc}<br>
+<b style="font-size:19px">職業・${c.n}</b><small>代表外觀：${SKINS[c.skin].n}（純裝飾）<br><b>${c.style}</b><br>${c.desc}<br>
 生命 ${c.hp}・專屬卡 ${excl} 種<br>
 初始牌組：${c.deck.map(([cid,n])=>CARDS[cid].n+"×"+n).join("、")}<br>
 職業遺物【${RELICS[c.relic].n}】${RELICS[c.relic].d}</small>
@@ -542,7 +542,7 @@ return `<div class="classcard${meta.clsSel===id?" sel":""}"><img src="${ART['ski
 function homeHTML(){const skin=SKINS[meta.skin];
  return `<div class="hero"><img src="${ART.hero_bg}" alt=""><img class="homeskin" src="${ART['skin'+meta.skin]}" alt="${skin.n}立繪"><div class="shade"></div><div class="cap">
  <h1>海境星塔</h1><p>選路線爬塔、出牌戰鬥、組出你的牌組，擊敗三層頭目！<br>
- 職業：${run?CLASSES[run.cls].n:CLASSES[meta.clsSel].n}　・　目前外觀：${skin.n}　・　通關 ${meta.wins} 次　・　挑戰 ${meta.runs} 次</p>
+ 職業：${run?CLASSES[run.cls].n:CLASSES[meta.clsSel].n}（決定牌組／職業遺物）<br>外觀：${skin.n}（純裝飾，不影響能力）　・　通關 ${meta.wins} 次　・　挑戰 ${meta.runs} 次</p>
  <div class="row">${run?`<button class="gold" style="font-size:18px" onclick="screen='map';render()">▶ 繼續爬塔（第 ${run.act+1} 層）</button>`:""}
  <button style="font-size:18px" onclick="if(!run||confirm('開始新挑戰？目前進度會被覆蓋（寶石/時裝保留）'))showClassSelect(false)"> ${run?"重新挑戰":"開始爬塔"}</button>
  <button class="ghost" onclick="showHelp()"> 玩法</button></div></div></div>
@@ -754,8 +754,9 @@ function battleHTML(){const b=battle,skin=SKINS[meta.skin];
  return `<div class="battlebg" style="background-image:linear-gradient(180deg,#101f4788,#101f47ee),url(${ART['scene'+run.act]});background-size:cover;background-position:center">
  <div class="arena">
  <div class="fighter"><div class="face"><img class="heroportrait" src="${ART['skin'+meta.skin]}" alt="${skin.n}立繪"></div>
- <div class="fighterinfo"><span class="skinbadge">${CLASSES[run.cls].n}・目前外觀</span>
- <div class="nm">${skin.n}</div>
+ <div class="fighterinfo"><span class="skinbadge">職業</span>
+ <div class="nm">${CLASSES[run.cls].n}</div>
+ <div style="font-size:11px;color:#c9d8ff;font-weight:700;margin:1px 0 4px">外觀：${skin.n}（純裝飾）</div>
  <div class="hpbar"><i style="width:${run.hp/run.maxhp*100}%"></i><span>生命 ${run.hp}/${run.maxhp}</span></div>
  <div class="status"><span class="tag">格擋 格擋 ${b.blk}</span>${b.str?`<span class="tag"> 力量+${b.str}</span>`:""}
  ${b.thorns?`<span class="tag"> 荊棘${b.thorns}</span>`:""}${b.pvul?`<span class="tag"> 易傷${b.pvul}</span>`:""}</div></div></div>
@@ -882,7 +883,7 @@ function showCodex(tab){ensureMeta();if(tab)codexTab=tab;
   return `<div class="codexitem${own?"":" locked"}"><img src="${own?ART['skin'+i]:ART.scene1}" alt=""><b>${own?sk.n:"未解鎖"}</b>
   <small>${own?sk.d:"用時裝券抽取解鎖"}</small></div>`}).join("");
  const tabs=[["cards","卡牌"],["enemies","敵人"],["relics","遺物"],["skins","外觀"]];
- openSheet(`<h2>圖鑑</h2><p class="muted">遇見過的卡牌、敵人、遺物與已擁有的外觀會收錄在這裡。點已收錄的卡牌可放大查看。</p>
+ openSheet(`<h2>圖鑑</h2><p class="muted">遇見過的卡牌、敵人、遺物與已擁有的外觀會收錄在這裡。外觀純裝飾，不影響職業與能力。點已收錄的卡牌可放大查看。</p>
  <div class="tabs">${tabs.map(([k,n])=>`<button class="${codexTab===k?"gold":"ghost"}" onclick="showCodex('${k}')">${n} ${counts[k][0]}/${counts[k][1]}</button>`).join("")}</div>
  <div class="codexgrid">${body}</div>
  <div class="row" style="margin-top:16px"><button class="ghost" onclick="closeSheet()">關閉</button></div>`)}
@@ -909,7 +910,7 @@ function toggleBgm(){ensureMeta();meta.bgmOn=meta.bgmOn===false;save();
  if(meta.bgmOn)playBgm();else if(bgmAudio)bgmAudio.pause();
  toast(meta.bgmOn?"音樂已開啟":"音樂已關閉")}
 function showWardrobe(){openSheet(`<h2>時裝券 衣櫃</h2>
- <p class="muted">時裝券 ${meta.tickets} 張。擊敗每層頭目可獲得 1 張，用 1 張隨機解鎖一套未擁有的外觀。</p>
+ <p class="muted">時裝券 ${meta.tickets} 張。擊敗每層頭目可獲得 1 張，用 1 張隨機解鎖一套未擁有的外觀。外觀純裝飾，不影響職業、牌組、遺物或能力，任何職業都能穿。</p>
  <div class="grid">${SKINS.map((s,i)=>{const own=meta.skins.includes(i);
  return `<div class="item" style="${meta.skin===i?"border-color:#ffd35c":""}">
  ${own?`<img class="skinimg" src="${ART['skin'+i]}" alt="">`:`<img class="skinimg" src="${ART.scene1}" style="filter:blur(4px) brightness(.55)" alt="">`}
@@ -936,7 +937,7 @@ function showRelics(){if(!run)return;
  :'<p class="muted">還沒有遺物。打精英戰必得一件，商店也買得到。</p>'}
  <div class="row" style="margin-top:14px"><button class="ghost" onclick="closeSheet()">關閉</button></div>`)}
 function showHelp(){openSheet(`<h2> 玩法說明</h2><p class="muted">
- <b>職業</b>：星塔劍士（均衡）、森潮遊俠（多段連射）、星象法師（範圍法術）、蒸汽機關師（裝甲荊棘）四種職業，初始牌組、生命與職業遺物都不同；獎勵、商店與卡包只會出現通用卡＋你的職業專屬卡。<br><br>
+ <b>職業</b>：星塔劍士（均衡）、森潮遊俠（多段連射）、星象法師（範圍法術）、蒸汽機關師（裝甲荊棘）四種職業，初始牌組、生命、專屬卡與職業遺物都不同；獎勵、商店與卡包只會出現通用卡＋你的職業專屬卡。<b>外觀</b>只是裝飾（衣櫃更換），不影響職業、牌組、遺物或能力，任何職業都能穿任何外觀；戰鬥畫面大字顯示的是職業，外觀名在下方小字。<br><br>
 <b>選路線</b>：每層 9 樓，節點以連線相接，<b>只能選與目前位置相連的發光節點</b>，每個節點連 2-3 格（進頭目層除外）、不會只有單選，不能跳到未連通的節點；迷霧永遠散開到下一層、可預覽下一層節點，再後面樓層看不見。走過的路線會以金線標示。戰鬥拿金幣選卡、精英必得遺物、商店買卡刪卡、營火回血或升級、事件福禍相依、第 9 樓是頭目。<br><br>
  <b>卡片顏色</b>：<span style="color:#ff8a7a;font-weight:900">紅色＝攻擊卡</span>（造成傷害）、<span style="color:#8ab8ff;font-weight:900">藍色＝技能卡</span>（格擋・抽牌・回復）、<span style="color:#c9a0ff;font-weight:900">紫色＝能力卡</span>（本場持續強化）。<br><br>
  <b>戰鬥</b>：每回合 3 能量抽 5 張，<b>先點選手牌，再按「出牌」確認</b>才結算傷害與效果；選好後可點敵人切換目標、點別張換牌或取消選擇。敵人頭上是下回合意圖（攻擊/防禦/強化）。格擋抵擋傷害、回合開始消失；易傷 +50% 受傷；虛弱 -25% 攻擊（意圖傷害立即重算）；力量每點 +1 攻擊卡傷害；消耗卡本場只用一次。<br><br>
