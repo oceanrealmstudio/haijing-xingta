@@ -208,6 +208,11 @@ button.danger{background:linear-gradient(180deg,#e05555,#a82c2c);box-shadow:0 3p
 .mapgraph .node small{font-size:10px;line-height:1.25}
 @media(max-width:560px){.mapgraph .node{width:24.5%;padding:4px 2px}.mapgraph .node .ic img{height:32px}.mapgraph .node b{font-size:13px}.mapgraph .node small{font-size:10px}}
 
+.classgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:12px}
+.classcard{background:#1b3270;border:2px solid #3c5ca8;border-radius:18px;padding:14px;text-align:center;color:#fff}
+.classcard.sel{border-color:#ffd35c;background:linear-gradient(180deg,#2a3d78,#1b3270)}
+.classcard img{width:100%;height:210px;object-fit:contain;border-radius:12px;background:radial-gradient(circle at 50% 38%,#2c4a8f,#101f47 78%)}
+.classcard small{display:block;color:#c4d3f7;line-height:1.55;margin:6px 0;text-align:left}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tabs button{padding:8px 14px}
 .codexgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
 .codexitem{background:#1b3270;border:1px solid #3c5ca8;border-radius:16px;padding:12px;text-align:center;color:#fff}
@@ -255,6 +260,46 @@ const CARDS={
  venom:{n:"劇毒潮汐",t:"atk",c:1,art:"",r:"稀有",dmg:5,weak:1,vul:1,up:{dmg:7,weak:2,vul:2},d:"造成 5 點傷害，給予 1 層虛弱、1 層易傷。"},
  rally:{n:"戰旗鼓舞",t:"skl",c:1,art:"",r:"普通",str:1,blk:4,up:{str:2,blk:6},d:"力量 +1，獲得 4 點格擋。"},
  gamble:{n:"命運之骰",t:"skl",c:0,art:"",r:"稀有",draw:1,en:1,exh:1,up:{draw:2},d:"抽 1 張牌，獲得 1 點能量。消耗。"},
+// ===== 職業專屬卡（cls 標記；starter 為初始牌不進獎勵池）=====
+oathblade:{n:"星誓斬",t:"atk",c:1,r:"普通",cls:"swordsman",artImg:"card_strike",dmg:8,up:{dmg:11},d:"造成 8 點傷害。"},
+riposte:{n:"回鋒守勢",t:"skl",c:1,r:"普通",cls:"swordsman",artImg:"card_defend",blk:7,draw:1,up:{blk:10},d:"獲得 7 點格擋，抽 1 張牌。"},
+warstep:{n:"破軍步",t:"atk",c:1,r:"普通",cls:"swordsman",artImg:"card_bash",dmg:5,vul:1,up:{dmg:7,vul:2},d:"造成 5 點傷害，給予 1 層易傷。"},
+swordheart:{n:"劍心通明",t:"pow",c:1,r:"稀有",cls:"swordsman",artImg:"card_rage",str:2,blk:6,up:{str:3,blk:9},d:"力量 +2，獲得 6 點格擋。"},
+starcleave:{n:"連環星劍",t:"atk",c:2,r:"稀有",cls:"swordsman",artImg:"card_barrage",dmg:5,hits:3,up:{dmg:6},d:"造成 5 點傷害 3 次。"},
+unyielding:{n:"不屈意志",t:"skl",c:1,r:"稀有",cls:"swordsman",artImg:"card_phoenix",blk:12,heal:4,exh:1,up:{blk:16,heal:6},d:"獲得 12 點格擋，回復 4 點生命。消耗。"},
+starflash:{n:"天星一閃",t:"atk",c:2,r:"傳說",cls:"swordsman",artImg:"card_execute",dmg:22,draw:1,up:{dmg:29},d:"造成 22 點傷害，抽 1 張牌。"},
+stardomain:{n:"星輝領域",t:"pow",c:2,r:"傳說",cls:"swordsman",artImg:"card_aegis",str:2,thorns:3,blk:10,up:{str:3,thorns:5,blk:14},d:"力量 +2，荊棘 +3，獲得 10 點格擋。"},
+tidearrow:{n:"潮汐箭",t:"atk",c:1,r:"普通",cls:"ranger",starter:1,artImg:"card_quick",dmg:7,up:{dmg:10},d:"造成 7 點傷害。"},
+evade:{n:"海風閃避",t:"skl",c:1,r:"普通",cls:"ranger",starter:1,artImg:"card_guardup",blk:6,up:{blk:9},d:"獲得 6 點格擋。"},
+twinshot:{n:"雙生連箭",t:"atk",c:1,r:"普通",cls:"ranger",artImg:"card_barrage",dmg:3,hits:2,up:{dmg:4},d:"造成 3 點傷害 2 次。"},
+huntermark:{n:"獵手標記",t:"skl",c:1,r:"普通",cls:"ranger",artImg:"card_weaken",vul:2,up:{vul:3},d:"給予 2 層易傷。"},
+snare:{n:"潮網陷阱",t:"skl",c:1,r:"普通",cls:"ranger",artImg:"card_venom",weak:2,blk:4,up:{weak:3,blk:6},d:"給予 2 層虛弱，獲得 4 點格擋。"},
+volley:{n:"箭雨齊射",t:"atk",c:2,r:"稀有",cls:"ranger",artImg:"card_wave",dmg:6,aoe:1,weak:1,up:{dmg:8,weak:2},d:"對所有敵人造成 6 點傷害，給予 1 層虛弱。"},
+pierceshot:{n:"穿雲箭",t:"atk",c:1,r:"稀有",cls:"ranger",artImg:"card_pierce",dmg:9,draw:1,up:{dmg:12},d:"造成 9 點傷害，抽 1 張牌。"},
+windstep:{n:"疾風步",t:"skl",c:0,r:"稀有",cls:"ranger",artImg:"card_focus",draw:2,exh:1,up:{draw:3},d:"抽 2 張牌。消耗。"},
+stormarrows:{n:"嵐風千箭",t:"atk",c:3,r:"傳說",cls:"ranger",artImg:"card_meteor",dmg:4,hits:5,up:{dmg:5},d:"造成 4 點傷害 5 次。"},
+moonhunt:{n:"月下獵場",t:"pow",c:1,r:"傳說",cls:"ranger",artImg:"card_rage",str:2,draw:1,up:{str:3,draw:2},d:"力量 +2，抽 1 張牌。"},
+spark:{n:"星火術",t:"atk",c:1,r:"普通",cls:"mage",starter:1,artImg:"card_strike",dmg:7,up:{dmg:10},d:"造成 7 點傷害。"},
+ward:{n:"星紋結界",t:"skl",c:1,r:"普通",cls:"mage",starter:1,artImg:"card_defend",blk:6,up:{blk:9},d:"獲得 6 點格擋。"},
+starfall:{n:"星屑墜落",t:"atk",c:2,r:"普通",cls:"mage",artImg:"card_meteor",dmg:7,aoe:1,up:{dmg:10},d:"對所有敵人造成 7 點傷害。"},
+manasurge:{n:"魔力湧流",t:"skl",c:0,r:"普通",cls:"mage",artImg:"card_surge",en:1,draw:1,exh:1,up:{en:2},d:"獲得 1 點能量，抽 1 張牌。消耗。"},
+frostbind:{n:"霜星束縛",t:"atk",c:1,r:"普通",cls:"mage",artImg:"card_venom",dmg:4,weak:2,up:{dmg:6,weak:3},d:"造成 4 點傷害，給予 2 層虛弱。"},
+chainlight:{n:"連鎖星雷",t:"atk",c:2,r:"稀有",cls:"mage",artImg:"card_wave",dmg:8,aoe:1,up:{dmg:11},d:"對所有敵人造成 8 點傷害。"},
+arcaneshield:{n:"奧術護盾",t:"skl",c:1,r:"稀有",cls:"mage",artImg:"card_iron",blk:9,draw:1,up:{blk:13},d:"獲得 9 點格擋，抽 1 張牌。"},
+supernova:{n:"超新星",t:"atk",c:3,r:"稀有",cls:"mage",artImg:"card_execute",dmg:16,aoe:1,vul:1,up:{dmg:21,vul:2},d:"對所有敵人造成 16 點傷害，給予 1 層易傷。"},
+timeloop:{n:"星時回環",t:"skl",c:1,r:"傳說",cls:"mage",artImg:"card_timewarp",draw:3,en:2,exh:1,up:{draw:4},d:"抽 3 張牌，獲得 2 點能量。消耗。"},
+astralform:{n:"星界化身",t:"pow",c:2,r:"傳說",cls:"mage",artImg:"card_aegis",str:3,blk:12,up:{str:4,blk:17},d:"力量 +3，獲得 12 點格擋。"},
+rivet:{n:"鉚釘射擊",t:"atk",c:1,r:"普通",cls:"mech",starter:1,artImg:"card_quick",dmg:6,up:{dmg:9},d:"造成 6 點傷害。"},
+plate:{n:"裝甲板",t:"skl",c:1,r:"普通",cls:"mech",starter:1,artImg:"card_iron",blk:6,up:{blk:9},d:"獲得 6 點格擋。"},
+deploy:{n:"部署荊棘塔",t:"pow",c:1,r:"普通",cls:"mech",artImg:"card_thorn",thorns:3,up:{thorns:5},d:"荊棘 +3：受擊時反傷。"},
+overdrive:{n:"過載運轉",t:"skl",c:1,r:"普通",cls:"mech",artImg:"card_rally",str:1,blk:5,up:{str:2,blk:7},d:"力量 +1，獲得 5 點格擋。"},
+steamvent:{n:"蒸汽噴發",t:"atk",c:1,r:"普通",cls:"mech",artImg:"card_wave",dmg:5,aoe:1,blk:4,up:{dmg:7,blk:6},d:"對所有敵人造成 5 點傷害，獲得 4 點格擋。"},
+heavyhammer:{n:"重錘模組",t:"atk",c:2,r:"稀有",cls:"mech",artImg:"card_bash",dmg:15,weak:1,up:{dmg:20,weak:2},d:"造成 15 點傷害，給予 1 層虛弱。"},
+autoarmor:{n:"自動裝甲",t:"pow",c:1,r:"稀有",cls:"mech",artImg:"card_thorn",thorns:2,blk:8,up:{thorns:3,blk:12},d:"荊棘 +2，獲得 8 點格擋。"},
+repair:{n:"緊急維修",t:"skl",c:1,r:"稀有",cls:"mech",artImg:"card_heal",heal:8,blk:8,exh:1,up:{heal:12,blk:11},d:"回復 8 點生命，獲得 8 點格擋。消耗。"},
+railgun:{n:"星軌砲擊",t:"atk",c:3,r:"傳說",cls:"mech",artImg:"card_pierce",dmg:34,up:{dmg:45},d:"造成 34 點傷害。"},
+fortress:{n:"移動要塞",t:"pow",c:2,r:"傳說",cls:"mech",artImg:"card_aegis",blk:20,thorns:4,str:1,up:{blk:28,thorns:6,str:2},d:"獲得 20 點格擋，荊棘 +4，力量 +1。"},
+
 };
 const cardVal=(inst)=>{const b=CARDS[inst.id];return inst.up?{...b,...b.up,up:1}:b};
 const cardDesc=(inst)=>{let d=cardVal(inst).d;if(inst.up){const v=cardVal(inst);
@@ -263,11 +308,13 @@ const cardDesc=(inst)=>{let d=cardVal(inst).d;if(inst.up){const v=cardVal(inst);
  if(v.en)d=d.replace(/\d+ 點能量/,v.en+" 點能量");if(v.str)d=d.replace(/力量 \+\d+/,"力量 +"+v.str);
  if(v.thorns)d=d.replace(/荊棘 \+\d+/,"荊棘 +"+v.thorns);
  if(v.vul)d=d.replace(/\d+ 層易傷/,v.vul+" 層易傷");if(v.weak)d=d.replace(/\d+ 層虛弱/,v.weak+" 層虛弱");}return d};
-const POOL=Object.keys(CARDS).filter(id=>!["strike","defend"].includes(id));
+const cardArt=id=>ART["card_"+id]||ART[CARDS[id].artImg]||ART.card_strike;
+const relicArt=id=>ART["relic_"+id]||ART[RELICS[id].artImg]||ART.relic_pearl;
+const POOL=Object.keys(CARDS).filter(id=>!["strike","defend"].includes(id)&&!CARDS[id].starter);
 function rollCards(n,boost=0){const out=[];let guard=0;
  while(out.length<n&&guard++<300){const roll=Math.random()*100;
  const rar=roll<8+boost?"傳說":roll<38+boost?"稀有":"普通";
- const cand=POOL.filter(id=>CARDS[id].r===rar&&!out.includes(id));
+ const cand=POOL.filter(id=>CARDS[id].r===rar&&!out.includes(id)&&(!CARDS[id].cls||!run||CARDS[id].cls===run.cls));
  if(cand.length)out.push(pick(cand));}
  return out.map(id=>{markCodex("cards",id);return{id,up:0}})}
 const ENEMIES=[
@@ -288,7 +335,11 @@ const RELICS={
  lens:{n:"星象透鏡",ic:"",d:"卡牌獎勵更容易出現高稀有度。"},
  anchor:{n:"不沉之錨",ic:"",d:"每回合結束保留格擋的一半。"},
  gem:{n:"寶石礦鎬",ic:"",d:"戰鬥勝利額外獲得 4 顆寶石。"},
- crown:{n:"小小王冠",ic:"",d:"商店價格降低 20%。"},
+ swordscabbard:{n:"星輝劍鞘",cls:"swordsman",artImg:"relic_blade",d:"職業遺物：每場戰鬥開始獲得 5 點格擋。"},
+rangerquiver:{n:"森潮箭袋",cls:"ranger",artImg:"relic_boots",d:"職業遺物：每場戰鬥第一回合多抽 1 張牌。"},
+mageorb:{n:"星象法球",cls:"mage",artImg:"relic_core",d:"職業遺物：每場戰鬥第一回合能量 +1。"},
+mechcore:{n:"蒸汽核心",cls:"mech",artImg:"relic_shell",d:"職業遺物：每場戰鬥荊棘 +2，並獲得 2 點格擋。"},
+crown:{n:"小小王冠",ic:"",d:"商店價格降低 20%。"},
 };
 const SKINS=[
  {n:"星塔劍士",art:"",hue:0,d:"最初的冒險裝束。"},
@@ -303,6 +354,15 @@ const SKINS=[
  {n:"蒸汽工匠",art:"",hue:35,d:"齒輪與黃銅打造的發明家裝束。"},
  {n:"月影占星師",art:"",hue:265,d:"星月面紗下藏著命運的答案。"},
  {n:"海盜船長",art:"",hue:185,d:"乘風破浪、無所畏懼的船長外觀。"}];
+const CLASSES={
+swordsman:{n:"星塔劍士",skin:0,hp:75,relic:"swordscabbard",style:"均衡攻守・力量成長",desc:"攻守兼備的正統劍士，靠力量與格擋穩紮穩打，越打越強。",
+deck:[["strike",5],["defend",4],["bash",1]],slimCard:"quick"},
+ranger:{n:"森潮遊俠",skin:8,hp:72,relic:"rangerquiver",style:"多段連射・標記易傷",desc:"生命較低但出手快，多段攻擊配易傷標記，力量加成收益最高。",
+deck:[["tidearrow",4],["evade",4],["twinshot",1],["huntermark",1]],slimCard:"twinshot"},
+mage:{n:"星象法師",skin:10,hp:66,relic:"mageorb",style:"範圍法術・能量抽牌",desc:"血量最薄、爆發最強，範圍法術清場，能量與抽牌讓一回合打很多牌。",
+deck:[["spark",4],["ward",4],["starfall",1],["manasurge",1]],slimCard:"manasurge"},
+mech:{n:"蒸汽機關師",skin:9,hp:78,relic:"mechcore",style:"高血裝甲・荊棘反傷",desc:"血厚甲厚，部署荊棘塔讓敵人打你自己痛，適合穩健打法。",
+deck:[["rivet",4],["plate",4],["deploy",1],["overdrive",1]],slimCard:"deploy"}};
 const NODEINFO={battle:{ic:"",n:"戰鬥",d:"擊敗敵人獲得金幣與選卡"},elite:{ic:"",n:"精英戰",d:"強敵，必得遺物"},event:{ic:"",n:"事件",d:"未知際遇，福禍相依"},
  shop:{ic:"",n:"商店",d:"買卡、遺物、刪卡、開卡包"},rest:{ic:"",n:"營火",d:"休息回復或升級卡牌"},boss:{ic:"",n:"頭目戰",d:"擊敗頭目獲得時裝券"}};
 
@@ -331,10 +391,15 @@ function ensureMeta(){
  meta.codex.skins=[...new Set([...meta.codex.skins,...meta.skins].filter(i=>SKINS[i]))];
  meta.stats={battles:0,elites:0,bosses:0,cardsPlayed:0,damage:0,maxDamage:0,packs:0,upgrades:0,removes:0,flawless:0,oneTurn:0,lowHpWins:0,dailyWins:0,ascClear:0,bestAct:0,bestFloor:0,maxDeck:0,maxRelics:0,...(meta.stats||{})};
  if(!meta.ach||typeof meta.ach!=="object")meta.ach={};
- meta.ascUnlocked=Math.max(0,Math.min(5,meta.ascUnlocked||0));
+ if(!CLASSES[meta.clsSel])meta.clsSel="swordsman";
+meta.ascUnlocked=Math.max(0,Math.min(5,meta.ascUnlocked||0));
  meta.ascSel=Math.max(0,Math.min(meta.ascUnlocked,meta.ascSel||0));
  if(meta.bgmOn===undefined)meta.bgmOn=true;
  if(run){run.asc=run.asc||0;run.daily=run.daily||null;run.mod=run.mod||null;
+if(!CLASSES[run.cls])run.cls="swordsman";
+if(!Array.isArray(run.relics))run.relics=[];
+if(!run.relics.some(id=>RELICS[id]&&RELICS[id].cls)){run.relics.unshift(CLASSES[run.cls].relic);markCodex("relics",CLASSES[run.cls].relic)}
+run.deck=(run.deck||[]).filter(c=>CARDS[c.id]);
   (run.deck||[]).forEach(c=>markCodex("cards",c.id));(run.relics||[]).forEach(id=>markCodex("relics",id));
   meta.stats.maxDeck=Math.max(meta.stats.maxDeck,(run.deck||[]).length);
   meta.stats.maxRelics=Math.max(meta.stats.maxRelics,(run.relics||[]).length)}
@@ -356,7 +421,7 @@ const ACH=[
  {id:"oneTurn",n:"速戰速決",d:"在第一回合贏得戰鬥。",reward:20,prog:()=>[meta.stats.oneTurn,1]},
  {id:"lowHp",n:"絕地反擊",d:"以 10 點以下生命贏得戰鬥。",reward:20,prog:()=>[meta.stats.lowHpWins,1]},
  {id:"codexCards",n:"卡牌收藏家",d:"圖鑑收錄 12 種卡牌。",reward:20,prog:()=>[meta.codex.cards.length,12]},
- {id:"codexCardsAll",n:"全卡圖鑑",d:"圖鑑收錄全部 24 種卡牌。",reward:40,prog:()=>[meta.codex.cards.length,24]},
+ {id:"codexCardsAll",n:"全卡圖鑑",d:"圖鑑收錄全部卡牌。",reward:40,prog:()=>[meta.codex.cards.length,Object.keys(CARDS).length]},
  {id:"codexEnemies",n:"怪物學者",d:"圖鑑收錄全部 18 種敵人。",reward:35,prog:()=>[meta.codex.enemies.length,18]},
  {id:"codexRelics",n:"遺物鑑定師",d:"圖鑑收錄 8 件遺物。",reward:25,prog:()=>[meta.codex.relics.length,8]},
  {id:"skins6",n:"衣櫃初成",d:"收集 6 套外觀。",reward:25,prog:()=>[meta.skins.length,6]},
@@ -377,25 +442,27 @@ function save(){try{localStorage.setItem(SAVEKEY,JSON.stringify({meta,run}))}cat
 function load(){try{const s=JSON.parse(localStorage.getItem(SAVEKEY));if(s){meta={...meta,...s.meta};run=s.run||null;ensureMeta();ensureMap()}}catch(e){}ensureMeta()}
 function toast(msg){const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
 function newRun(opts={}){ensureMeta();const daily=!!opts.daily;
+const cls=CLASSES[opts.cls]?opts.cls:(CLASSES[meta.clsSel]?meta.clsSel:"swordsman");meta.clsSel=cls;const CLS=CLASSES[cls];
  const asc=Math.max(0,Math.min(meta.ascUnlocked,opts.asc!==undefined?opts.asc:(meta.ascSel||0)));
  meta.runs++;meta.ascSel=asc;
  const date=todayKey(),mod=daily?dailyMod(date):null;
- let maxhp=asc>=3?65:75;if(mod&&mod.id==="glass")maxhp=55;
- const deck=(mod&&mod.id==="slim")
-  ?[...Array(4)].map(()=>({id:"strike",up:0})).concat([...Array(3)].map(()=>({id:"defend",up:0})),[{id:"bash",up:0},{id:"quick",up:0}])
-  :[...Array(5)].map(()=>({id:"strike",up:0})).concat([...Array(4)].map(()=>({id:"defend",up:0})),[{id:"bash",up:0}]);
- run={hp:maxhp,maxhp,gold:mod&&mod.id==="merchant"?250:90,act:0,floor:0,relics:[],
+ let maxhp=asc>=3?Math.min(CLS.hp,65):CLS.hp;if(mod&&mod.id==="glass")maxhp=55;
+const deck=CLS.deck.flatMap(([id,n])=>[...Array(n)].map(()=>({id,up:0})));
+if(mod&&mod.id==="slim"){const ai=deck.findIndex(c=>CARDS[c.id].t==="atk");if(ai>=0)deck.splice(ai,1);
+const bi=deck.findIndex(c=>CARDS[c.id].blk&&!CARDS[c.id].dmg);if(bi>=0)deck.splice(bi,1);deck.push({id:CLS.slimCard,up:0})}
+run={cls,hp:maxhp,maxhp,gold:mod&&mod.id==="merchant"?250:90,act:0,floor:0,relics:[CLS.relic],
  potions:mod&&mod.id==="alchemist"?3:1,deck,
  map:daily?withSeed(hashSeed(date+"-act0"),()=>genMap(0)):genMap(0),pos:-1,path:[],
  asc,daily:daily?date:null,mod:mod?mod.id:null};
- if(mod&&mod.id==="blessing"){const r=withSeed(hashSeed(date+"-relic"),()=>pick(Object.keys(RELICS)));gainRelic(r)}
- if(mod&&mod.id==="alchemist"){const cand=Object.keys(CARDS).filter(id=>CARDS[id].r==="稀有");
+ markCodex("relics",CLS.relic);
+if(mod&&mod.id==="blessing"){const cand=Object.keys(RELICS).filter(id=>!RELICS[id].cls);const r=withSeed(hashSeed(date+"-relic"),()=>pick(cand));gainRelic(r)}
+if(mod&&mod.id==="alchemist"){const cand=Object.keys(CARDS).filter(id=>CARDS[id].r==="稀有"&&!CARDS[id].starter&&(!CARDS[id].cls||CARDS[id].cls===cls));
   const id=withSeed(hashSeed(date+"-card"),()=>pick(cand));run.deck.push({id,up:0})}
  run.deck.forEach(c=>markCodex("cards",c.id));
  meta.stats.maxDeck=Math.max(meta.stats.maxDeck,run.deck.length);
  meta.stats.bestAct=Math.max(meta.stats.bestAct,1);meta.stats.bestFloor=Math.max(meta.stats.bestFloor,1);
  battle=null;screen="map";save();render();
- if(daily)toast(`每日挑戰【${mod.n}】：${mod.d}`)}
+ toast(daily?`每日挑戰・${CLS.n}：${mod.d}`:`以【${CLS.n}】開始爬塔！`)}
 function genMap(act){const floors=[];
  for(let f=0;f<8;f++){const nodes=[];
  for(let i=0;i<3;i++){let type;
@@ -440,7 +507,7 @@ function nodeX(f,i){return f===8?50:[17,50,83][i]}
 
 function topbar(){const r=run;const pct=r?Math.max(0,Math.min(100,r.hp/r.maxhp*100)):0;
  return `<div class="top">
- ${r?`<span class="pill" title="樓層"><img class="resic" src="${ART.icon_tower}" alt="樓層">第 ${r.act+1} 層・${r.floor+1}/9</span><span class="tophp" title="生命"><img src="${ART.icon_heart}" alt="生命"><span class="bar${pct<=30?" low":""}"><i style="width:${pct}%"></i><span>${r.hp}/${r.maxhp}</span></span></span><span class="pill" title="金幣"><img class="resic" src="${ART.icon_coin}" alt="金幣">${r.gold}</span>`:""}
+ ${r?`<span class="pill" title="職業">${CLASSES[r.cls].n}</span><span class="pill" title="樓層"><img class="resic" src="${ART.icon_tower}" alt="樓層">第 ${r.act+1} 層・${r.floor+1}/9</span><span class="tophp" title="生命"><img src="${ART.icon_heart}" alt="生命"><span class="bar${pct<=30?" low":""}"><i style="width:${pct}%"></i><span>${r.hp}/${r.maxhp}</span></span></span><span class="pill" title="金幣"><img class="resic" src="${ART.icon_coin}" alt="金幣">${r.gold}</span>`:""}
  <span class="pill" title="寶石"><img class="resic" src="${ART.icon_gem}" alt="寶石">${meta.gems}</span><span class="pill" title="外觀券"><img class="resic" src="${ART.icon_ticket}" alt="外觀券">${meta.tickets}</span>${r&&(r.asc||r.daily)?`<span class="pill" title="難度">${r.daily?"每日挑戰・":""}進階 ${r.asc||0}</span>`:""}<span class="sp"></span>
  ${r?`<button class="ghost" onclick="showDeck()"><img class="resic" src="${ART.icon_deck}" alt="">牌組(${r.deck.length})</button><button class="ghost" onclick="showRelics()">遺物(${r.relics.length})</button>`:""}
  <button class="ghost" onclick="showWardrobe()"><img class="resic" src="${ART.icon_ticket}" alt="">衣櫃</button>
@@ -461,12 +528,23 @@ function render(keepScroll){const y=window.scrollY;const app=$("#app");
  else if(screen==="event")app.innerHTML=topbar()+eventHTML();
  else if(screen==="end")app.innerHTML=topbar()+endHTML();
  window.scrollTo(0,keepScroll?y:0)}
+let pendingDaily=false;
+function showClassSelect(daily){ensureMeta();pendingDaily=!!daily;
+openSheet(`<h2>選擇職業</h2><p class="muted">每個職業初始牌組、生命與職業遺物都不同，獎勵／商店／卡包只會出現通用卡與你的職業專屬卡。${pendingDaily?"（每日挑戰）":""}</p>
+<div class="classgrid">${Object.entries(CLASSES).map(([id,c])=>{const excl=Object.values(CARDS).filter(x=>x.cls===id&&!x.starter).length;
+return `<div class="classcard${meta.clsSel===id?" sel":""}"><img src="${ART['skin'+c.skin]}" alt="${c.n}立繪">
+<b style="font-size:19px">${c.n}</b><small><b>${c.style}</b><br>${c.desc}<br>
+生命 ${c.hp}・專屬卡 ${excl} 種<br>
+初始牌組：${c.deck.map(([cid,n])=>CARDS[cid].n+"×"+n).join("、")}<br>
+職業遺物【${RELICS[c.relic].n}】${RELICS[c.relic].d}</small>
+<button class="gold" style="width:100%" onclick="closeSheet();newRun({cls:'${id}',daily:pendingDaily})">以${c.n}出發</button></div>`}).join("")}</div>
+<div class="row" style="margin-top:14px"><button class="ghost" onclick="closeSheet()">取消</button></div>`)}
 function homeHTML(){const skin=SKINS[meta.skin];
  return `<div class="hero"><img src="${ART.hero_bg}" alt=""><img class="homeskin" src="${ART['skin'+meta.skin]}" alt="${skin.n}立繪"><div class="shade"></div><div class="cap">
  <h1>海境星塔</h1><p>選路線爬塔、出牌戰鬥、組出你的牌組，擊敗三層頭目！<br>
- 目前外觀：${skin.n}　・　通關 ${meta.wins} 次　・　挑戰 ${meta.runs} 次</p>
+ 職業：${run?CLASSES[run.cls].n:CLASSES[meta.clsSel].n}　・　目前外觀：${skin.n}　・　通關 ${meta.wins} 次　・　挑戰 ${meta.runs} 次</p>
  <div class="row">${run?`<button class="gold" style="font-size:18px" onclick="screen='map';render()">▶ 繼續爬塔（第 ${run.act+1} 層）</button>`:""}
- <button style="font-size:18px" onclick="if(!run||confirm('開始新挑戰？目前進度會被覆蓋（寶石/時裝保留）'))newRun()"> ${run?"重新挑戰":"開始爬塔"}</button>
+ <button style="font-size:18px" onclick="if(!run||confirm('開始新挑戰？目前進度會被覆蓋（寶石/時裝保留）'))showClassSelect(false)"> ${run?"重新挑戰":"開始爬塔"}</button>
  <button class="ghost" onclick="showHelp()"> 玩法</button></div></div></div>
  <div class="panel"><h2>每日挑戰與進階難度</h2>
   ${(()=>{const date=todayKey(),mod=dailyMod(date),claimed=meta.dailyClaimed===date;
@@ -475,8 +553,8 @@ function homeHTML(){const skin=SKINS[meta.skin];
    進階難度已解鎖至 <b>${meta.ascUnlocked}</b>，通關目前最高進階可解鎖下一階；每日挑戰使用目前選擇的進階。</p>
    <div class="ascrow">${[0,1,2,3,4,5].map(i=>`<button class="${meta.ascSel===i?"gold":"ghost"}" ${i>meta.ascUnlocked?"disabled":""} onclick="setAsc(${i})">進階 ${i}${i>meta.ascUnlocked?"（未解鎖）":""}</button>`).join("")}</div>
    <p class="muted" style="text-align:center">目前選擇：<b>進階 ${meta.ascSel}</b> — ${ASC_EFFECTS[meta.ascSel]}${meta.ascSel>0?"；戰鬥金幣／寶石獎勵 +"+(meta.ascSel*10)+"%":""}</p>
-   <div class="row"><button class="gold" onclick="if(!run||confirm('開始每日挑戰？目前進度會被覆蓋（寶石／時裝保留）'))newRun({daily:true})">開始每日挑戰</button>
-   <button class="ghost" onclick="showCodex()">圖鑑（卡牌 ${meta.codex.cards.length}/24）</button>
+   <div class="row"><button class="gold" onclick="if(!run||confirm('開始每日挑戰？目前進度會被覆蓋（寶石／時裝保留）'))showClassSelect(true)">開始每日挑戰</button>
+   <button class="ghost" onclick="showCodex()">圖鑑（卡牌 ${meta.codex.cards.length}/${Object.keys(CARDS).length}）</button>
    <button class="ghost" onclick="showAchievements()">成就（${Object.keys(meta.ach).length}/${ACH.length}）</button>
    <button class="ghost bgmBtn" onclick="toggleBgm()">${meta.bgmOn===false?"音樂：關":"音樂：開"}</button></div>`})()}
   <p class="credit" style="margin-top:14px">音樂："Angevin B" Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>)，Licensed under Creative Commons: By Attribution 4.0（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>）。已壓縮轉檔並循環播放。</p></div>
@@ -536,8 +614,11 @@ function startBattle(elite,boss){let foes;
  battle={foes,elite,boss,turn:1,energy:3,blk:0,tookDamage:false,str:(run.relics.includes("blade")?1:0)+(run.mod==="glass"?1:0),
  thorns:run.relics.includes("shell")?2:0,pvul:0,drawPile:shuffle(run.deck.map(c=>({...c}))),hand:[],discard:[],exhaust:[],sel:0,pick:-1,log:"戰鬥開始！先點選一張手牌，再按「出牌」確認；點選敵人可切換攻擊目標。"};
  if(run.relics.includes("pearl"))battle.blk+=8;
- drawCards(5+(run.relics.includes("boots")?2:0));
- if(run.relics.includes("core"))battle.energy+=1;
+if(run.relics.includes("swordscabbard"))battle.blk+=5;
+if(run.relics.includes("mechcore")){battle.thorns+=2;battle.blk+=2}
+drawCards(5+(run.relics.includes("boots")?2:0)+(run.relics.includes("rangerquiver")?1:0));
+if(run.relics.includes("core"))battle.energy+=1;
+if(run.relics.includes("mageorb"))battle.energy+=1;
  screen="battle";save();render()}
 function drawCards(n){for(let i=0;i<n;i++){if(!battle.drawPile.length){
   if(!battle.discard.length)break;battle.drawPile=shuffle(battle.discard);battle.discard=[]}
@@ -617,7 +698,7 @@ function winBattle(){const b=battle;battle=null;ensureMeta();
  if(reward.relic)gainRelic(reward.relic);
  if(b.boss)meta.tickets+=1;
  screen="reward";save();render();checkAch()}
-function rollRelic(){const cand=Object.keys(RELICS).filter(id=>!run.relics.includes(id));
+function rollRelic(){const cand=Object.keys(RELICS).filter(id=>!RELICS[id].cls&&!run.relics.includes(id));
  return cand.length?pick(cand):null}
 function gainRelic(id){run.relics.push(id);markCodex("relics",id);ensureMeta();
  meta.stats.maxRelics=Math.max(meta.stats.maxRelics,run.relics.length);
@@ -644,7 +725,7 @@ function loseRun(){battle=null;const act=run.act+1,floor=run.floor+1;run=null;sa
  $("#app").innerHTML=topbar()+`<div class="panel" style="text-align:center;padding:36px">
  <img class="bigart" src="${ART.statue}" alt=""><h2>倒在第 ${act} 層 ${floor} 樓……</h2>
  <p class="muted">寶石、時裝券與外觀都保留著，下一趟會更強。</p>
- <div class="row"><button class="gold" onclick="newRun()"> 再挑戰一次</button>
+ <div class="row"><button class="gold" onclick="showClassSelect(false)"> 再挑戰一次</button>
  <button class="ghost" onclick="screen='home';render()"> 回大廳</button></div></div>`}
 function intentDmg(e){let d=e.intent.v;if(e.weak>0)d=Math.floor(d*.75);if(battle&&battle.pvul>0)d=Math.floor(d*1.5);return d}
 function intentText(e){const it=e.intent;
@@ -658,7 +739,7 @@ function cardHTML(inst,onclick,disabled,extraClass){const v=cardVal(inst);
  const rarClass=v.r==="傳說"?"legend":v.r==="稀有"?"rare":"common";
  return `<button class="card ${v.t}${extraClass?" "+extraClass:""}" ${onclick?`onclick="${onclick}"`:""} ${disabled?"disabled":""} aria-pressed="${extraClass&&extraClass.includes("picked")?"true":"false"}" aria-label="${TYPEINFO[v.t].n}卡 ${v.n}">
  <span class="cost">${v.c}</span><span class="rar ${rarClass}">${v.r}</span>
- <div class="art"><img class="artimg" src="${ART['card_'+inst.id]}" alt=""></div><div class="cn">${v.n}${inst.up?"＋":""}</div>
+ <div class="art"><img class="artimg" src="${cardArt(inst.id)}" alt=""></div><div class="cn">${v.n}${inst.up?"＋":""}</div>
  <div class="ct">${TYPEINFO[v.t].n}卡</div>
  <div class="cd">${cardDesc(inst)}</div></button>`}
 function battleHTML(){const b=battle,skin=SKINS[meta.skin];
@@ -673,7 +754,7 @@ function battleHTML(){const b=battle,skin=SKINS[meta.skin];
  return `<div class="battlebg" style="background-image:linear-gradient(180deg,#101f4788,#101f47ee),url(${ART['scene'+run.act]});background-size:cover;background-position:center">
  <div class="arena">
  <div class="fighter"><div class="face"><img class="heroportrait" src="${ART['skin'+meta.skin]}" alt="${skin.n}立繪"></div>
- <div class="fighterinfo"><span class="skinbadge">目前外觀</span>
+ <div class="fighterinfo"><span class="skinbadge">${CLASSES[run.cls].n}・目前外觀</span>
  <div class="nm">${skin.n}</div>
  <div class="hpbar"><i style="width:${run.hp/run.maxhp*100}%"></i><span>生命 ${run.hp}/${run.maxhp}</span></div>
  <div class="status"><span class="tag">格擋 格擋 ${b.blk}</span>${b.str?`<span class="tag"> 力量+${b.str}</span>`:""}
@@ -707,7 +788,7 @@ function shopHTML(){const s=shopStock;
  <h3>卡牌</h3>${typeLegend()}<div class="choices">${s.cards.map((c,i)=>
  `<div>${cardHTML(c,"",c.sold)}<button style="width:100%;margin-top:8px" ${c.sold||run.gold<c.price?"disabled":""} onclick="buyCard(${i})">${c.sold?"已售出":"金幣 "+c.price+" 買下"}</button></div>`).join("")}</div>
  <div class="grid">
- <div class="item"><div class="ic">${s.relic?`<img src="${ART['relic_'+s.relic]}" alt="">`:""}</div><b>${s.relic?RELICS[s.relic].n:"遺物售罄"}</b>
+ <div class="item"><div class="ic">${s.relic?`<img src="${relicArt(s.relic)}" alt="">`:""}</div><b>${s.relic?RELICS[s.relic].n:"遺物售罄"}</b>
  <small>${s.relic?RELICS[s.relic].d:""}</small>
  ${s.relic?`<button ${run.gold<s.relicPrice?"disabled":""} onclick="buyRelic()">金幣 ${s.relicPrice} 買下</button>`:""}</div>
  <div class="item"><div class="ic"><img src="${ART.card_quick}" alt=""></div><b>刪卡服務</b><small>從牌組永久移除一張卡</small>
@@ -729,7 +810,7 @@ function buyPotion(){if(run.gold<shopStock.potionPrice)return;
 function openPack(){if(meta.gems<30)return;meta.gems-=30;ensureMeta();meta.stats.packs++;packChoices=rollCards(3,18);save();render();checkAch()}
 function takePack(i){run.deck.push(packChoices[i]);ensureMeta();meta.stats.maxDeck=Math.max(meta.stats.maxDeck,run.deck.length);toast(`獲得【${CARDS[packChoices[i].id].n}】`);packChoices=null;save();render();checkAch()}
 function showRemove(){openSheet(`<h2> 選一張要移除的卡（金幣 ${shopStock.removePrice}）</h2>
- ${typeLegend()}<div class="decklist">${run.deck.map((c,i)=>`<button class="mini ${CARDS[c.id].t}" onclick="doRemove(${i})"><b><img class="thumb" src="${ART['card_'+c.id]}" alt="">${CARDS[c.id].n}${c.up?"＋":""}${typeBadge(c.id)}</b>${cardDesc(c)}</button>`).join("")}</div>
+ ${typeLegend()}<div class="decklist">${run.deck.map((c,i)=>`<button class="mini ${CARDS[c.id].t}" onclick="doRemove(${i})"><b><img class="thumb" src="${cardArt(c.id)}" alt="">${CARDS[c.id].n}${c.up?"＋":""}${typeBadge(c.id)}</b>${cardDesc(c)}</button>`).join("")}</div>
  <div class="row" style="margin-top:14px"><button class="ghost" onclick="closeSheet()">取消</button></div>`)}
 function doRemove(i){if(run.gold<shopStock.removePrice)return;run.gold-=shopStock.removePrice;
  const c=run.deck.splice(i,1)[0];shopStock.removePrice+=25;ensureMeta();meta.stats.removes++;closeSheet();
@@ -742,7 +823,7 @@ function restHTML(){return `<div class="panel" style="text-align:center"><img cl
 function restHeal(){run.hp=Math.min(run.maxhp,run.hp+Math.round(run.maxhp*healPct()));leaveNode()}
 function showUpgrade(){const cand=run.deck.map((c,i)=>({c,i})).filter(x=>!x.c.up);
  openSheet(`<h2>⬆ 選一張卡升級</h2><p class="muted">每張卡都列出升級前與升級後的資訊，點選後才會升級。</p>${typeLegend()}${cand.length?`<div class="decklist upglist">${cand.map(({c,i})=>{const b=CARDS[c.id],u=cardVal({id:c.id,up:1});
- return `<button class="mini ${b.t}" onclick="doUpgrade(${i})"><b><img class="thumb" src="${ART['card_'+c.id]}" alt="">${b.n} → ${b.n}＋${typeBadge(c.id)}</b><span class="costline">能量 費用 ${b.c} → ${u.c}　・　<span class="rarbadge ${b.r==="傳說"?"legend":b.r==="稀有"?"rare":"common"}">${b.r}</span></span><span class="before"><span class="lbl">升級前</span>${cardDesc({id:c.id,up:0})}</span><span class="after"><span class="lbl">升級後</span>${cardDesc({id:c.id,up:1})}</span></button>`}).join("")}</div>`:'<p class="muted">沒有可升級的卡。</p>'}
+ return `<button class="mini ${b.t}" onclick="doUpgrade(${i})"><b><img class="thumb" src="${cardArt(c.id)}" alt="">${b.n} → ${b.n}＋${typeBadge(c.id)}</b><span class="costline">能量 費用 ${b.c} → ${u.c}　・　<span class="rarbadge ${b.r==="傳說"?"legend":b.r==="稀有"?"rare":"common"}">${b.r}</span></span><span class="before"><span class="lbl">升級前</span>${cardDesc({id:c.id,up:0})}</span><span class="after"><span class="lbl">升級後</span>${cardDesc({id:c.id,up:1})}</span></button>`}).join("")}</div>`:'<p class="muted">沒有可升級的卡。</p>'}
  <div class="row" style="margin-top:14px"><button class="ghost" onclick="closeSheet()">返回</button></div>`)}
 function doUpgrade(i){run.deck[i].up=1;ensureMeta();meta.stats.upgrades++;closeSheet();toast(`【${CARDS[run.deck[i].id].n}】升級了！`);leaveNode()}
 const EVENTS=[
@@ -768,7 +849,7 @@ function doEvent(k){eventState.result=eventState.ev[k].f();save();render();check
 function endHTML(){return `<div class="panel" style="text-align:center;padding:36px">
  <img class="bigart" src="${ART.trophy}" alt=""><h2>登頂成功！</h2>
  <p class="muted">你擊敗了星塔之主，星輝重新照亮海境。<br>通關獎勵 寶石 +${meta.lastClearBonus||50} 已入帳${meta.lastClearDaily?"（含每日挑戰獎勵，另得時裝券 +1）":""}（目前 寶石 ${meta.gems}），時裝券 ${meta.tickets} 張記得去衣櫃抽外觀！</p>
- <div class="row"><button class="gold" onclick="newRun()"> 再爬一次</button>
+ <div class="row"><button class="gold" onclick="showClassSelect(false)"> 再爬一次</button>
  <button onclick="showWardrobe()">時裝券 去衣櫃</button>
  <button class="ghost" onclick="screen='home';render()"> 回大廳</button></div></div>`}
 function openSheet(html){closeSheet();const m=document.createElement("div");m.className="modal";m.id="modal";
@@ -789,13 +870,13 @@ function showCodex(tab){ensureMeta();if(tab)codexTab=tab;
  let body="";
  if(codexTab==="cards")body=Object.entries(CARDS).map(([id,c])=>{const seen=meta.codex.cards.includes(id);
   return `<button class="codexitem${seen?"":" locked"}" ${seen?`onclick="showCardZoom('${id}',0)"`:"disabled"}>
-  <img src="${ART['card_'+id]}" alt=""><b>${seen?c.n:"？？？"}</b>
-  <small>${seen?c.r+"・"+TYPEINFO[c.t].n+"卡・能量 "+c.c+"<br>"+cardDesc({id,up:0}):"尚未遇見這張卡"}</small></button>`}).join("");
+  <img src="${cardArt(id)}" alt=""><b>${seen?c.n:"？？？"}</b>
+  <small>${seen?c.r+"・"+TYPEINFO[c.t].n+"卡・能量 "+c.c+(c.cls?"・"+CLASSES[c.cls].n+"專屬":"・通用")+"<br>"+cardDesc({id,up:0}):"尚未遇見這張卡"}</small></button>`}).join("");
  else if(codexTab==="enemies")body=allEnemies.map(e=>{const seen=meta.codex.enemies.includes(e.n);
   return `<div class="codexitem${seen?"":" locked"}"><img src="${ART[enemyArt[e.n]]}" alt=""><b>${seen?e.n:"？？？"}</b>
   <small>${seen?e.where+"<br>基礎生命 "+e.hp+"・攻擊 "+e.atk:"尚未遇見這名敵人"}</small></div>`}).join("");
  else if(codexTab==="relics")body=Object.entries(RELICS).map(([id,r])=>{const seen=meta.codex.relics.includes(id);
-  return `<div class="codexitem${seen?"":" locked"}"><img src="${ART['relic_'+id]}" alt=""><b>${seen?r.n:"？？？"}</b>
+  return `<div class="codexitem${seen?"":" locked"}"><img src="${relicArt(id)}" alt=""><b>${seen?r.n:"？？？"}</b>
   <small>${seen?r.d:"尚未遇見這件遺物"}</small></div>`}).join("");
  else body=SKINS.map((sk,i)=>{const own=meta.skins.includes(i);
   return `<div class="codexitem${own?"":" locked"}"><img src="${own?ART['skin'+i]:ART.scene1}" alt=""><b>${own?sk.n:"未解鎖"}</b>
@@ -843,7 +924,7 @@ function drawSkin(){if(meta.tickets<1)return;const cand=SKINS.map((s,i)=>i).filt
  markCodex("skins",got);toast(`抽到新外觀【${SKINS[got].n}】！`);showWardrobe();render();checkAch()}
 function showDeck(){if(!run)return;const sorted=[...run.deck].sort((a,b)=>CARDS[a.id].c-CARDS[b.id].c);
  openSheet(`<h2> 目前牌組（${run.deck.length} 張）</h2>${typeLegend()}
- <p class="muted">點任一張卡可放大查看。</p><div class="decklist">${sorted.map(c=>`<button class="mini ${CARDS[c.id].t}" onclick="showCardZoom('${c.id}',${c.up?1:0})" aria-label="放大查看 ${CARDS[c.id].n}"><b><img class="thumb" src="${ART['card_'+c.id]}" alt="">${CARDS[c.id].n}${c.up?"＋":""}（能量 ${CARDS[c.id].c}）${typeBadge(c.id)}</b>${cardDesc(c)}</button>`).join("")}</div>
+ <p class="muted">點任一張卡可放大查看。</p><div class="decklist">${sorted.map(c=>`<button class="mini ${CARDS[c.id].t}" onclick="showCardZoom('${c.id}',${c.up?1:0})" aria-label="放大查看 ${CARDS[c.id].n}"><b><img class="thumb" src="${cardArt(c.id)}" alt="">${CARDS[c.id].n}${c.up?"＋":""}（能量 ${CARDS[c.id].c}）${typeBadge(c.id)}</b>${cardDesc(c)}</button>`).join("")}</div>
  <div class="row" style="margin-top:14px"><button class="ghost" onclick="closeSheet()">關閉</button></div>`)}
 function showCardZoom(id,up){const old=$("#cardzoom");if(old)old.remove();const m=document.createElement("div");m.className="modal cardzoom";m.id="cardzoom";
  m.innerHTML=`<div class="zoomwrap">${cardHTML({id,up},"closeCardZoom()",false,"zoomcard")}<div class="row" style="margin-top:14px"><button class="gold" onclick="closeCardZoom()">關閉</button></div></div>`;
@@ -851,11 +932,12 @@ function showCardZoom(id,up){const old=$("#cardzoom");if(old)old.remove();const 
 function closeCardZoom(){const m=$("#cardzoom");if(m)m.remove()}
 function showRelics(){if(!run)return;
  openSheet(`<h2> 遺物（${run.relics.length} 件）</h2>
- ${run.relics.length?`<div class="grid">${run.relics.map(id=>`<div class="item"><div class="ic"><img src="${ART['relic_'+id]}" alt=""></div><b>${RELICS[id].n}</b><small>${RELICS[id].d}</small></div>`).join("")}</div>`
+ ${run.relics.length?`<div class="grid">${run.relics.map(id=>`<div class="item"><div class="ic"><img src="${relicArt(id)}" alt=""></div><b>${RELICS[id].n}</b><small>${RELICS[id].d}</small></div>`).join("")}</div>`
  :'<p class="muted">還沒有遺物。打精英戰必得一件，商店也買得到。</p>'}
  <div class="row" style="margin-top:14px"><button class="ghost" onclick="closeSheet()">關閉</button></div>`)}
 function showHelp(){openSheet(`<h2> 玩法說明</h2><p class="muted">
- <b>選路線</b>：每層 9 樓，節點以連線相接，<b>只能選與目前位置相連的發光節點</b>，每個節點連 2-3 格（進頭目層除外）、不會只有單選，不能跳到未連通的節點；迷霧永遠散開到下一層、可預覽下一層節點，再後面樓層看不見。走過的路線會以金線標示。戰鬥拿金幣選卡、精英必得遺物、商店買卡刪卡、營火回血或升級、事件福禍相依、第 9 樓是頭目。<br><br>
+ <b>職業</b>：星塔劍士（均衡）、森潮遊俠（多段連射）、星象法師（範圍法術）、蒸汽機關師（裝甲荊棘）四種職業，初始牌組、生命與職業遺物都不同；獎勵、商店與卡包只會出現通用卡＋你的職業專屬卡。<br><br>
+<b>選路線</b>：每層 9 樓，節點以連線相接，<b>只能選與目前位置相連的發光節點</b>，每個節點連 2-3 格（進頭目層除外）、不會只有單選，不能跳到未連通的節點；迷霧永遠散開到下一層、可預覽下一層節點，再後面樓層看不見。走過的路線會以金線標示。戰鬥拿金幣選卡、精英必得遺物、商店買卡刪卡、營火回血或升級、事件福禍相依、第 9 樓是頭目。<br><br>
  <b>卡片顏色</b>：<span style="color:#ff8a7a;font-weight:900">紅色＝攻擊卡</span>（造成傷害）、<span style="color:#8ab8ff;font-weight:900">藍色＝技能卡</span>（格擋・抽牌・回復）、<span style="color:#c9a0ff;font-weight:900">紫色＝能力卡</span>（本場持續強化）。<br><br>
  <b>戰鬥</b>：每回合 3 能量抽 5 張，<b>先點選手牌，再按「出牌」確認</b>才結算傷害與效果；選好後可點敵人切換目標、點別張換牌或取消選擇。敵人頭上是下回合意圖（攻擊/防禦/強化）。格擋抵擋傷害、回合開始消失；易傷 +50% 受傷；虛弱 -25% 攻擊（意圖傷害立即重算）；力量每點 +1 攻擊卡傷害；消耗卡本場只用一次。<br><br>
  <b>商店</b>：金幣買卡、遺物、藥水、刪卡；寶石 30 寶石開卡包三選一。寶石與時裝跨局保留，爬塔失敗也不會消失。<br><br>
