@@ -459,18 +459,18 @@ mechcore:{n:"蒸汽核心",cls:"mech",artImg:"card_overdrive",d:"職業遺物：
 crown:{n:"小小王冠",ic:"",d:"商店價格降低 20%。"},
 };
 const SKINS=[
- {n:"星輝旅裝",art:"",hue:0,d:"最初的冒險裝束（純裝飾）。"},
- {n:"櫻花巫女",art:"",hue:300,d:"櫻花色外觀。"},
- {n:"深海歌姬",art:"",hue:160,d:"人魚歌姬外觀。"},
- {n:"黃金騎士",art:"",hue:45,d:"閃耀的黃金鎧甲。"},
- {n:"暗夜刺客",art:"",hue:250,d:"融入夜色的外觀。"},
- {n:"星界女皇",art:"",hue:200,d:"登頂者才配得上的外觀。"},
- {n:"雪國公主",art:"",hue:205,d:"白雪與冰晶織成的禮服。"},
- {n:"火焰舞姬",art:"",hue:15,d:"紅焰絲帶隨舞步飛揚。"},
- {n:"森靈射手",art:"",hue:120,d:"披著樹葉斗篷的森林守護者。"},
- {n:"蒸汽工匠",art:"",hue:35,d:"齒輪與黃銅打造的發明家裝束。"},
- {n:"月影占星師",art:"",hue:265,d:"星月面紗下藏著命運的答案。"},
- {n:"海盜船長",art:"",hue:185,d:"乘風破浪、無所畏懼的船長外觀。"}];
+ {n:"星輝旅裝",cls:"swordsman",art:"",hue:0,d:"星塔劍士限定・最初的冒險裝束。"},
+ {n:"櫻花巫女",cls:"mage",art:"",hue:300,d:"星象法師限定・櫻花色外觀。"},
+ {n:"深海歌姬",cls:"ranger",art:"",hue:160,d:"森潮遊俠限定・人魚歌姬外觀。"},
+ {n:"黃金騎士",cls:"swordsman",art:"",hue:45,d:"星塔劍士限定・閃耀的黃金鎧甲。"},
+ {n:"暗夜刺客",cls:"ranger",art:"",hue:250,d:"森潮遊俠限定・融入夜色的外觀。"},
+ {n:"星界女皇",cls:"mage",art:"",hue:200,d:"星象法師限定・登頂者才配得上的外觀。"},
+ {n:"雪國公主",cls:"swordsman",art:"",hue:205,d:"星塔劍士限定・白雪與冰晶織成的禮服。"},
+ {n:"火焰舞姬",cls:"mech",art:"",hue:15,d:"蒸汽機關師限定・紅焰絲帶隨舞步飛揚。"},
+ {n:"森靈射手",cls:"ranger",art:"",hue:120,d:"森潮遊俠限定・披著樹葉斗篷的森林守護者。"},
+ {n:"蒸汽工匠",cls:"mech",art:"",hue:35,d:"蒸汽機關師限定・齒輪與黃銅打造的發明家裝束。"},
+ {n:"月影占星師",cls:"mage",art:"",hue:265,d:"星象法師限定・星月面紗下藏著命運的答案。"},
+ {n:"海盜船長",cls:"mech",art:"",hue:185,d:"蒸汽機關師限定・乘風破浪、無所畏懼的船長外觀。"}];
 const CLASSES={
 swordsman:{n:"星塔劍士",skin:0,hp:75,relic:"swordscabbard",style:"均衡攻守・力量成長",desc:"攻守兼備的正統劍士，靠力量與格擋穩紮穩打，越打越強。",
 deck:[["strike",5],["defend",4],["bash",1]],slimCard:"quick"},
@@ -496,6 +496,10 @@ function hashSeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.cha
 function withSeed(seed,fn){let a=seed>>>0;const orig=Math.random;Math.random=function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{return fn()}finally{Math.random=orig}}
 function dailyMod(date){return DAILY_MODS[hashSeed("daily-"+date)%DAILY_MODS.length]}
 function markCodex(kind,key){if(!meta.codex)meta.codex={cards:[],enemies:[],relics:[],skins:[]};if(!Array.isArray(meta.codex[kind]))meta.codex[kind]=[];if(!meta.codex[kind].includes(key))meta.codex[kind].push(key)}
+function curCls(){return (run&&CLASSES[run.cls])?run.cls:(CLASSES[meta.clsSel]?meta.clsSel:"swordsman")}
+function skinOf(cid){cid=CLASSES[cid]?cid:curCls();const v=meta.skinByClass&&meta.skinByClass[cid];return (SKINS[v]&&SKINS[v].cls===cid&&meta.skins.includes(v))?v:CLASSES[cid].skin}
+function curSkin(){return skinOf(curCls())}
+function equipSkin(i){if(!SKINS[i]||!meta.skins.includes(i))return;const cid=SKINS[i].cls;if(cid!==curCls()){toast("【"+SKINS[i].n+"】是"+CLASSES[cid].n+"限定外觀，目前職業不能穿");return}meta.skinByClass[cid]=i;meta.skin=i;save();showWardrobe();render()}
 function ensureMeta(){
  meta={gems:60,tickets:0,skins:[0],skin:0,wins:0,runs:0,...meta};
  if(!Array.isArray(meta.skins)||!meta.skins.length)meta.skins=[0];
@@ -509,6 +513,11 @@ function ensureMeta(){
  meta.stats={battles:0,elites:0,bosses:0,cardsPlayed:0,damage:0,maxDamage:0,packs:0,upgrades:0,removes:0,flawless:0,oneTurn:0,lowHpWins:0,dailyWins:0,ascClear:0,bestAct:0,bestFloor:0,maxDeck:0,maxRelics:0,...(meta.stats||{})};
  if(!meta.ach||typeof meta.ach!=="object")meta.ach={};
  if(!CLASSES[meta.clsSel])meta.clsSel="swordsman";
+  /* 職業限定外觀遷移：舊存檔 meta.skins 全部保留；每職業預設外觀免費擁有；meta.skin(舊欄位)若屬其職業則記為該職業穿著，否則用預設。skinByClass 為各職業各自穿著，互不共用。 */
+  for(const cid in CLASSES){const d=CLASSES[cid].skin;if(!meta.skins.includes(d))meta.skins.push(d);if(meta.codex&&Array.isArray(meta.codex.skins)&&!meta.codex.skins.includes(d))meta.codex.skins.push(d)}
+  if(!meta.skinByClass||typeof meta.skinByClass!=="object")meta.skinByClass={};
+  for(const cid in CLASSES){let v=meta.skinByClass[cid];if(!SKINS[v]||SKINS[v].cls!==cid||!meta.skins.includes(v))v=(SKINS[meta.skin]&&SKINS[meta.skin].cls===cid&&meta.skins.includes(meta.skin))?meta.skin:CLASSES[cid].skin;meta.skinByClass[cid]=v}
+  meta.skin=meta.skinByClass[(run&&CLASSES[run.cls])?run.cls:meta.clsSel];
 meta.ascUnlocked=Math.max(0,Math.min(5,meta.ascUnlocked||0));
  meta.ascSel=Math.max(0,Math.min(meta.ascUnlocked,meta.ascSel||0));
  if(meta.bgmOn===undefined)meta.bgmOn=true;
@@ -559,7 +568,7 @@ function save(){try{localStorage.setItem(SAVEKEY,JSON.stringify({meta,run}))}cat
 function load(){try{const s=JSON.parse(localStorage.getItem(SAVEKEY));if(s){meta={...meta,...s.meta};run=s.run||null;ensureMeta();ensureMap()}}catch(e){}ensureMeta()}
 function toast(msg){const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
 function newRun(opts={}){ensureMeta();const daily=!!opts.daily;
-const cls=CLASSES[opts.cls]?opts.cls:(CLASSES[meta.clsSel]?meta.clsSel:"swordsman");meta.clsSel=cls;const CLS=CLASSES[cls];
+const cls=CLASSES[opts.cls]?opts.cls:(CLASSES[meta.clsSel]?meta.clsSel:"swordsman");meta.clsSel=cls;meta.skin=skinOf(cls);const CLS=CLASSES[cls];
  const asc=Math.max(0,Math.min(meta.ascUnlocked,opts.asc!==undefined?opts.asc:(meta.ascSel||0)));
  meta.runs++;meta.ascSel=asc;
  const date=todayKey(),mod=daily?dailyMod(date):null;
@@ -647,19 +656,19 @@ function render(keepScroll){const y=window.scrollY;const app=$("#app");
  window.scrollTo(0,keepScroll?y:0)}
 let pendingDaily=false;
 function showClassSelect(daily){ensureMeta();pendingDaily=!!daily;
-openSheet(`<h2>選擇職業</h2><p class="muted">職業決定初始牌組、生命、專屬卡與職業遺物，獎勵／商店／卡包只會出現通用卡與你的職業專屬卡。外觀只是裝飾，不影響牌組、遺物或能力，任何職業都能穿任何外觀（衣櫃更換）；卡片立繪是該職業的代表外觀，實際穿著以衣櫃為準。${pendingDaily?"（每日挑戰）":""}</p>
+openSheet(`<h2>選擇職業</h2><p class="muted">職業決定初始牌組、生命、專屬卡與職業遺物，獎勵／商店／卡包只會出現通用卡與你的職業專屬卡。外觀改為各職業限定、互不共用：每個職業有自己的 3 套外觀，衣櫃只能換目前職業的外觀，時裝券也只抽目前職業的外觀。外觀不影響牌組、遺物或能力。${pendingDaily?"（每日挑戰）":""}</p>
 <div class="classgrid">${Object.entries(CLASSES).map(([id,c])=>{const excl=Object.values(CARDS).filter(x=>x.cls===id&&!x.starter).length;
-return `<div class="classcard${meta.clsSel===id?" sel":""}"><img src="${ART['skin'+c.skin]}" alt="${c.n}立繪">
-<b style="font-size:19px">職業・${c.n}</b><small>代表外觀：${SKINS[c.skin].n}（純裝飾）<br><b>${c.style}</b><br>${c.desc}<br>
+return `<div class="classcard${meta.clsSel===id?" sel":""}"><img src="${ART['skin'+skinOf(id)]}" alt="${c.n}立繪">
+<b style="font-size:19px">職業・${c.n}</b><small>目前外觀：${SKINS[skinOf(id)].n}（${c.n}限定）<br>限定外觀：${SKINS.map((sk,si)=>sk.cls===id?(meta.skins.includes(si)?sk.n:sk.n+'🔒'):null).filter(Boolean).join('、')}<br><b>${c.style}</b><br>${c.desc}<br>
 生命 ${c.hp}・專屬卡 ${excl} 種<br>
 初始牌組：${c.deck.map(([cid,n])=>CARDS[cid].n+"×"+n).join("、")}<br>
 職業遺物【${RELICS[c.relic].n}】${RELICS[c.relic].d}</small>
 <button class="gold" style="width:100%" onclick="closeSheet();newRun({cls:'${id}',daily:pendingDaily})">以${c.n}出發</button></div>`}).join("")}</div>
 <div class="row" style="margin-top:14px"><button class="ghost" onclick="closeSheet()">取消</button></div>`)}
-function homeHTML(){const skin=SKINS[meta.skin];
- return `<div class="hero"><img src="${ART.hero_bg}" alt=""><img class="homeskin" src="${ART['skin'+meta.skin]}" alt="${skin.n}立繪"><div class="shade"></div><div class="cap">
+function homeHTML(){const skinIdx=curSkin(),skin=SKINS[skinIdx];
+ return `<div class="hero"><img src="${ART.hero_bg}" alt=""><img class="homeskin" src="${ART['skin'+skinIdx]}" alt="${skin.n}立繪"><div class="shade"></div><div class="cap">
  <h1>海境星塔</h1><p>選路線爬塔、出牌戰鬥、組出你的牌組，擊敗三層頭目！<br>
- 職業：${run?CLASSES[run.cls].n:CLASSES[meta.clsSel].n}（決定牌組／職業遺物）<br>外觀：${skin.n}（純裝飾，不影響能力）　・　通關 ${meta.wins} 次　・　挑戰 ${meta.runs} 次</p>
+ 職業：${run?CLASSES[run.cls].n:CLASSES[meta.clsSel].n}（決定牌組／職業遺物）<br>外觀：${skin.n}（${CLASSES[curCls()].n}限定・純裝飾）　・　通關 ${meta.wins} 次　・　挑戰 ${meta.runs} 次</p>
  <div class="row">${run?`<button class="gold" style="font-size:18px" onclick="screen='map';render()">▶ 繼續爬塔（第 ${run.act+1} 層）</button>`:""}
  <button style="font-size:18px" onclick="if(!run||confirm('開始新挑戰？目前進度會被覆蓋（寶石/時裝保留）'))showClassSelect(false)"> ${run?"重新挑戰":"開始爬塔"}</button>
  <button class="ghost" onclick="showHelp()"> 玩法</button></div></div></div>
@@ -859,7 +868,7 @@ function cardHTML(inst,onclick,disabled,extraClass){const v=cardVal(inst);
  <div class="art"><img class="artimg" src="${cardArt(inst.id)}" alt=""></div><div class="cn">${v.n}${inst.up?"＋":""}</div>
  <div class="ct">${TYPEINFO[v.t].n}卡</div>
  <div class="cd">${cardDesc(inst)}</div></button>`}
-function battleHTML(){const b=battle,skin=SKINS[meta.skin];
+function battleHTML(){const b=battle,skinIdx=curSkin(),skin=SKINS[skinIdx];
  const foes=b.foes.map((e,i)=>`<div class="enemy ${i===b.sel?"sel":""} ${e.hp<=0?"dead":""}" onclick="battle.sel=${i};render(true)">
  <div class="intent">${e.hp>0?intentText(e):"已擊敗"}</div><div class="face"><img src="${ART[e.art]}" alt=""></div>
  <div class="nm">${e.n}</div>
@@ -870,10 +879,10 @@ function battleHTML(){const b=battle,skin=SKINS[meta.skin];
  const canPlay=!!picked&&pickedVal.c<=b.energy;
  return `<div class="battlebg" style="background-image:linear-gradient(180deg,#101f4788,#101f47ee),url(${ART['scene'+run.act]});background-size:cover;background-position:center">
  <div class="arena">
- <div class="fighter"><div class="face"><img class="heroportrait" src="${ART['skin'+meta.skin]}" alt="${skin.n}立繪"></div>
+ <div class="fighter"><div class="face"><img class="heroportrait" src="${ART['skin'+skinIdx]}" alt="${skin.n}立繪"></div>
  <div class="fighterinfo"><span class="skinbadge">職業</span>
  <div class="nm">${CLASSES[run.cls].n}</div>
- <div style="font-size:11px;color:#c9d8ff;font-weight:700;margin:1px 0 4px">外觀：${skin.n}（純裝飾）</div>
+ <div style="font-size:11px;color:#c9d8ff;font-weight:700;margin:1px 0 4px">外觀：${skin.n}（${CLASSES[run.cls].n}限定）</div>
  <div class="hpbar"><i style="width:${run.hp/run.maxhp*100}%"></i><span>生命 ${run.hp}/${run.maxhp}</span></div>
  <div class="status"><span class="tag">格擋 格擋 ${b.blk}</span>${b.str?`<span class="tag"> 力量+${b.str}</span>`:""}
  ${b.thorns?`<span class="tag"> 荊棘${b.thorns}</span>`:""}${b.pvul?`<span class="tag"> 易傷${b.pvul}</span>`:""}</div></div></div>
@@ -998,7 +1007,7 @@ function showCodex(tab){ensureMeta();if(tab)codexTab=tab;
   <small>${seen?r.d:"尚未遇見這件遺物"}</small></div>`}).join("");
  else body=SKINS.map((sk,i)=>{const own=meta.skins.includes(i);
   return `<div class="codexitem${own?"":" locked"}"><img src="${own?ART['skin'+i]:ART.scene1}" alt=""><b>${own?sk.n:"未解鎖"}</b>
-  <small>${own?sk.d:"用時裝券抽取解鎖"}</small></div>`}).join("");
+  <small>${CLASSES[sk.cls].n}限定<br>${own?sk.d:"切換到該職業後用時裝券抽取"}</small></div>`}).join("");
  const tabs=[["cards","卡牌"],["enemies","敵人"],["relics","遺物"],["skins","外觀"]];
  openSheet(`<h2>圖鑑</h2><p class="muted">遇見過的卡牌、敵人、遺物與已擁有的外觀會收錄在這裡。外觀純裝飾，不影響職業與能力。點已收錄的卡牌可放大查看。</p>
  <div class="tabs">${tabs.map(([k,n])=>`<button class="${codexTab===k?"gold":"ghost"}" onclick="showCodex('${k}')">${n} ${counts[k][0]}/${counts[k][1]}</button>`).join("")}</div>
@@ -1026,20 +1035,24 @@ function toggleBgm(){ensureMeta();meta.bgmOn=meta.bgmOn===false;save();
  document.querySelectorAll(".bgmBtn").forEach(b=>b.textContent=meta.bgmOn?"音樂：開":"音樂：關");
  if(meta.bgmOn)playBgm();else if(bgmAudio)bgmAudio.pause();
  toast(meta.bgmOn?"音樂已開啟":"音樂已關閉")}
-function showWardrobe(){openSheet(`<h2>時裝券 衣櫃</h2>
- <p class="muted">時裝券 ${meta.tickets} 張。擊敗每層頭目可獲得 1 張，用 1 張隨機解鎖一套未擁有的外觀。外觀純裝飾，不影響職業、牌組、遺物或能力，任何職業都能穿。</p>
- <div class="grid">${SKINS.map((s,i)=>{const own=meta.skins.includes(i);
- return `<div class="item" style="${meta.skin===i?"border-color:#ffd35c":""}">
- ${own?`<img class="skinimg" src="${ART['skin'+i]}" alt="">`:`<img class="skinimg" src="${ART.scene1}" style="filter:blur(4px) brightness(.55)" alt="">`}
- <b>${own?s.n:"未解鎖"}</b><small>${own?s.d:"用時裝券抽取解鎖"}</small>
- ${own?(meta.skin===i?'<span class="pill">穿著中</span>':`<button onclick="meta.skin=${i};save();showWardrobe();render()">換上</button>`):""}</div>`}).join("")}</div>
+function showWardrobe(){ensureMeta();const cid=curCls(),cname=CLASSES[cid].n,cur=curSkin();
+ const cand=SKINS.map((sk,i)=>i).filter(i=>SKINS[i].cls===cid&&!meta.skins.includes(i));
+ const group=(gid)=>{const list=SKINS.map((sk,i)=>[sk,i]).filter(([sk])=>sk.cls===gid);
+  return `<h3 style="margin:16px 0 8px">${CLASSES[gid].n}限定外觀${gid===cid?"（目前職業）":""}</h3><div class="grid">${list.map(([sk,i])=>{const own=meta.skins.includes(i),wearing=skinOf(gid)===i;
+   return `<div class="item" style="${wearing&&gid===cid?"border-color:#ffd35c":""}">
+   ${own?`<img class="skinimg" src="${ART['skin'+i]}" alt="">`:`<img class="skinimg" src="${ART.scene1}" style="filter:blur(4px) brightness(.55)" alt="">`}
+   <b>${own?sk.n:"未解鎖"}</b><small>${CLASSES[gid].n}限定<br>${own?sk.d:"用時裝券抽取解鎖（需先切換到"+CLASSES[gid].n+"）"}</small>
+   ${own?(gid!==cid?'<span class="pill">'+CLASSES[gid].n+'限定</span>':(wearing?'<span class="pill">穿著中</span>':`<button onclick="equipSkin(${i})">換上</button>`)):""}</div>`}).join("")}</div>`};
+ openSheet(`<h2>時裝券 衣櫃</h2>
+ <p class="muted">時裝券 ${meta.tickets} 張。外觀為各職業限定、互不共用，每職業 3 套；目前職業是<b>${cname}</b>，只能換上與抽取${cname}的外觀。擊敗每層頭目得 1 張時裝券，用 1 張隨機解鎖一套目前職業未擁有的外觀。外觀純裝飾，不影響能力。切換職業後會自動穿上該職業上次穿的外觀。</p>
+ ${Object.keys(CLASSES).map(group).join("")}
  <div class="row" style="margin-top:16px">
- <button class="gold" ${meta.tickets<1||meta.skins.length>=SKINS.length?"disabled":""} onclick="drawSkin()"> 用 1 張時裝券抽外觀</button>
+ <button class="gold" ${meta.tickets<1||!cand.length?"disabled":""} onclick="drawSkin()"> 用 1 張時裝券抽${cname}外觀${cand.length?"":"（本職業已全收集）"}</button>
  <button class="ghost" onclick="closeSheet()">關閉</button></div>`)}
-function drawSkin(){if(meta.tickets<1)return;const cand=SKINS.map((s,i)=>i).filter(i=>!meta.skins.includes(i));
- if(!cand.length){toast("外觀全收集了！");return}
- meta.tickets--;const got=pick(cand);meta.skins.push(got);meta.skin=got;save();
- markCodex("skins",got);toast(`抽到新外觀【${SKINS[got].n}】！`);showWardrobe();render();checkAch()}
+function drawSkin(){ensureMeta();if(meta.tickets<1)return;const cid=curCls();const cand=SKINS.map((sk,i)=>i).filter(i=>SKINS[i].cls===cid&&!meta.skins.includes(i));
+ if(!cand.length){toast(CLASSES[cid].n+"的外觀已全收集，切換職業再抽其他職業限定外觀");return}
+ meta.tickets--;const got=pick(cand);meta.skins.push(got);meta.skinByClass[cid]=got;meta.skin=got;save();
+ markCodex("skins",got);toast(`抽到${CLASSES[cid].n}限定外觀【${SKINS[got].n}】！`);showWardrobe();render();checkAch()}
 function showDeck(){if(!run)return;const sorted=[...run.deck].sort((a,b)=>CARDS[a.id].c-CARDS[b.id].c);
  openSheet(`<h2> 目前牌組（${run.deck.length} 張）</h2>${typeLegend()}
  <p class="muted">點任一張卡可放大查看。</p><div class="decklist">${sorted.map(c=>`<button class="mini ${CARDS[c.id].t}" onclick="showCardZoom('${c.id}',${c.up?1:0})" aria-label="放大查看 ${CARDS[c.id].n}"><b><img class="thumb" src="${cardArt(c.id)}" alt="">${CARDS[c.id].n}${c.up?"＋":""}（能量 ${CARDS[c.id].c}）${typeBadge(c.id)}</b>${cardDesc(c)}</button>`).join("")}</div>
@@ -1054,7 +1067,7 @@ function showRelics(){if(!run)return;
  :'<p class="muted">還沒有遺物。打精英戰必得一件，商店也買得到。</p>'}
  <div class="row" style="margin-top:14px"><button class="ghost" onclick="closeSheet()">關閉</button></div>`)}
 function showHelp(){openSheet(`<h2> 玩法說明</h2><p class="muted">
- <b>職業</b>：星塔劍士（均衡）、森潮遊俠（多段連射）、星象法師（範圍法術）、蒸汽機關師（裝甲荊棘）四種職業，初始牌組、生命、專屬卡與職業遺物都不同；獎勵、商店與卡包只會出現通用卡＋你的職業專屬卡。<b>外觀</b>只是裝飾（衣櫃更換），不影響職業、牌組、遺物或能力，任何職業都能穿任何外觀；戰鬥畫面大字顯示的是職業，外觀名在下方小字。<br><br>
+ <b>職業</b>：星塔劍士（均衡）、森潮遊俠（多段連射）、星象法師（範圍法術）、蒸汽機關師（裝甲荊棘）四種職業，初始牌組、生命、專屬卡與職業遺物都不同；獎勵、商店與卡包只會出現通用卡＋你的職業專屬卡。<b>外觀</b>為各職業限定、互不共用（每職業 3 套，衣櫃只能換目前職業的，時裝券只抽目前職業的），只是裝飾，不影響職業、牌組、遺物或能力；切換職業自動穿上該職業上次的外觀。戰鬥畫面大字顯示的是職業，外觀名在下方小字。<br><br>
 <b>選路線</b>：每層 9 樓，節點以連線相接，<b>只能選與目前位置相連的發光節點</b>，每個節點連 2-3 格（進頭目層除外）、不會只有單選，不能跳到未連通的節點；迷霧永遠散開到下一層、可預覽下一層節點，再後面樓層看不見。走過的路線會以金線標示。戰鬥拿金幣選卡、精英必得遺物、商店買卡刪卡、營火回血或升級、事件福禍相依、第 9 樓是頭目。<br><br>
  <b>卡片顏色</b>：<span style="color:#ff8a7a;font-weight:900">紅色＝攻擊卡</span>（造成傷害）、<span style="color:#8ab8ff;font-weight:900">藍色＝技能卡</span>（格擋・抽牌・回復）、<span style="color:#c9a0ff;font-weight:900">紫色＝能力卡</span>（本場持續強化）。<br><br>
  <b>戰鬥</b>：每回合 3 能量抽 5 張，<b>先點選手牌，再按「出牌」確認</b>才結算傷害與效果；選好後可點敵人切換目標、點別張換牌或取消選擇。敵人頭上是下回合意圖（攻擊/防禦/強化）。格擋抵擋傷害、回合開始消失；易傷 +50% 受傷；虛弱 -25% 攻擊（意圖傷害立即重算）；力量每點 +1 攻擊卡傷害；消耗卡本場只用一次。<br><br>
