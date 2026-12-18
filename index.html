@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>海境星塔｜卡牌爬塔</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:#0b1530;color:#eef3ff}
@@ -226,6 +226,123 @@ button.danger{background:linear-gradient(180deg,#e05555,#a82c2c);box-shadow:0 3p
 .progress i{display:block;height:100%;background:linear-gradient(90deg,#f0b93e,#ffe08a)}
 .ascrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0}
 .credit{font-size:12px;color:#93a9dd;line-height:1.7}.credit a{color:#bcd2ff}
+
+/* ===== Responsive phone / PC pass (single index.html) ===== */
+html,body{max-width:100%;overflow-x:hidden}
+img{max-width:100%}
+#app{width:100%}
+.hand{scrollbar-width:thin}
+@media(hover:hover){.card:hover{transform:translateY(-6px)}.card.picked:hover{transform:translateY(-16px)}.node.avail:hover,.enemy:hover{filter:brightness(1.12)}}
+
+/* PC / large tablet: use the width, bigger cards, no needless hand scrolling */
+@media(min-width:1024px){
+  body{background:radial-gradient(circle at 50% -10%,#24458f,#0b1530 58%)}
+  #app{max-width:1280px;padding:18px 22px 28px}
+  .top{flex-wrap:nowrap;gap:10px;padding:10px 14px;top:10px}
+  .top button.ghost{padding:9px 14px;white-space:nowrap}
+  .hero{min-height:560px}
+  .hero img.homeskin{width:min(36%,430px)}
+  .hero .cap{padding:34px min(36%,420px) 34px 34px}
+  .panel{padding:24px}
+  .battlebg{padding:20px}
+  .arena{grid-template-columns:minmax(300px,360px) 1fr;gap:18px}
+  .fighter .face img.heroportrait{max-height:430px}
+  .enemy .face img{height:210px}
+  .hand{justify-content:center;overflow-x:visible;padding:28px 8px 14px;gap:14px}
+  .card{flex:1 1 160px;max-width:196px;min-height:262px;padding:12px}
+  .card .artimg{height:142px}
+  .card .cn{font-size:18px}.card .cd{font-size:14px}
+  .choices{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .choices .card{max-width:none;min-height:330px}
+  .choices .artimg{height:205px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+  .classgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .classcard img{height:240px}
+  .codexgrid{grid-template-columns:repeat(auto-fill,minmax(185px,1fr))}
+  .decklist{grid-template-columns:repeat(auto-fill,minmax(175px,1fr))}
+  .upglist{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+  .sheet{max-width:920px;padding:26px}
+  .mapgraph{height:1180px}
+  .mapgraph .node{width:min(20%,210px)}
+  .mapgraph .node .ic img{height:44px}
+  .log{font-size:14px}
+}
+@media(min-width:1500px){#app{max-width:1400px}.card{max-width:210px}}
+
+/* Tablet */
+@media(min-width:641px) and (max-width:1023px){
+  #app{max-width:900px;padding:14px}
+  .hero{min-height:470px}
+  .arena{grid-template-columns:minmax(220px,34%) 1fr}
+  .hand{justify-content:flex-start}
+  .card{flex-basis:156px;min-height:232px}
+  .classgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Phone: compact top bar so battle/hand get the screen */
+@media(max-width:640px){
+  #app{padding:8px 8px calc(14px + env(safe-area-inset-bottom))}
+  .top{gap:6px;padding:7px 8px;top:4px;border-radius:14px}
+  .top button.ghost{padding:7px 10px;font-size:13px;border-radius:10px}
+  .top button.ghost img.resic{width:18px;height:18px}
+  .pill{font-size:12px;padding:3px 7px;gap:4px}
+  .pill img.resic{width:20px;height:20px}
+  .tophp{padding:3px 8px 3px 4px;gap:5px}
+  .tophp img{width:22px;height:22px}
+  .tophp .bar{width:76px;height:15px}
+  .sp{display:none}
+  .hero{min-height:380px;margin-top:8px;border-radius:18px}
+  .hero img.homeskin{width:46%;right:-3%}
+  .hero .cap{padding:16px 40% 16px 14px}
+  .hero h1{font-size:32px}
+  .hero p{font-size:14px}
+  .panel{padding:14px;margin-top:8px;border-radius:16px}
+  .battlebg{padding:10px;margin-top:8px;border-radius:18px}
+  .arena{grid-template-columns:minmax(126px,40%) 1fr;gap:7px}
+  .fighter{border-radius:14px}
+  .fighter .face img.heroportrait{max-height:240px}
+  .fighterinfo{padding:8px 6px}
+  .fighterinfo .nm{font-size:15px}
+  .enemy{padding:6px 4px;border-radius:13px}
+  .enemy .face img{height:clamp(96px,30vw,132px)}
+  .intent{font-size:12px;padding:2px 8px}
+  .tag{font-size:11px;padding:2px 6px}
+  .hand{gap:8px;padding:22px 2px 8px}
+  .card{flex-basis:128px;min-height:196px;padding:8px;border-radius:14px}
+  .card .artimg{height:96px}
+  .card .cn{font-size:15px}.card .cd{font-size:12px;line-height:1.45}
+  .playbar{position:sticky;bottom:6px;z-index:15;padding:8px;gap:7px}
+  .playbar button{font-size:15px;padding:9px 13px}
+  .choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .choices .card{min-height:238px}
+  .choices .artimg{height:128px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .item{padding:10px 7px}.item .ic img{height:86px}
+  .classgrid{grid-template-columns:1fr;gap:10px}
+  .classcard{padding:11px}.classcard img{height:168px}
+  .codexgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .codexitem{padding:9px 6px}.codexitem img{height:116px}
+  .decklist{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .upglist{grid-template-columns:1fr}
+  .modal{padding:8px}.sheet{padding:15px;border-radius:18px;max-height:94dvh}
+  .mapgraph{height:1080px}
+  .mapgraph .node{width:25%}
+  button{min-height:40px}
+}
+@media(max-width:380px){
+  .tophp .bar{width:64px}
+  .top button.ghost{padding:6px 8px;font-size:12px}
+  .arena{grid-template-columns:minmax(112px,39%) 1fr}
+  .card{flex-basis:118px}
+  .hero h1{font-size:28px}
+}
+/* Phone landscape: short screens */
+@media(max-height:520px) and (orientation:landscape){
+  .hero{min-height:300px}
+  .fighter .face img.heroportrait{max-height:190px}
+  .enemy .face img{height:100px}
+  .top{position:static}
+}
 </style></head><body><div id="app"></div>
 <script>
 "use strict";
